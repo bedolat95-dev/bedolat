@@ -1,0 +1,8 @@
+{
+  "appId": "com.bedolat.app",
+  "appName": "Bedolat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
