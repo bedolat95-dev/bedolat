@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08251d"><title>بی‌دولت | دستیار بازار سرمایه</title>
+<style>
+:root{--forest:#08251d;--green:#146b4b;--gold:#d8b56d;--paper:#f2f5f1;--ink:#17251f;--muted:#718078;--line:#e4eae5;--red:#b64a45}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}button,input,select{font:inherit}.app{max-width:1080px;margin:auto;padding:16px}.hero{background:linear-gradient(130deg,#08251d,#14583e);color:white;border-radius:24px;padding:24px;box-shadow:0 12px 30px #08251d20}.brand{color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:bold}.hero h1{margin:8px 0;font-size:30px}.hero p{color:#d5e3dc;margin:0}.status{display:inline-block;margin-top:16px;border:1px solid #ffffff40;border-radius:30px;padding:7px 12px;font-size:11px;color:#f5dfad}.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tabs button,.btn{border:0;border-radius:12px;padding:11px 16px;background:white;color:var(--forest);cursor:pointer;white-space:nowrap}.tabs button.active,.btn.primary{background:var(--green);color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 14px;color:var(--forest)}.metric{font-size:25px;font-weight:bold;color:var(--forest)}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf4ef;color:var(--green)}.warn{background:#fff5e3;color:#93621c}.danger{background:#fff0ef;color:var(--red)}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:#53645b}.field input,.field select{width:100%;padding:12px;border:1px solid #dce5de;border-radius:11px;background:#fbfdfb;outline-color:var(--green)}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.result{background:#f4f8f4;border-radius:14px;padding:14px;margin-top:12px;line-height:2}.symbol{font-weight:bold;font-size:16px;color:var(--forest)}.stock{border-bottom:1px solid var(--line);padding:13px 0}.stock:last-child{border:0}.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:11px}.foot{padding:18px 4px;color:var(--muted);font-size:11px;line-height:1.9}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}@media(max-width:620px){.grid,.formgrid{grid-template-columns:1fr}.app{padding:10px}.hero{padding:20px}.hero h1{font-size:26px}}
+</style></head>
+<body><main class="app">
+<header class="hero"><div class="brand">BEDOLAT • SMART MARKET ASSISTANT</div><h1>بی‌دولت</h1><p>دستیار هوشمند تصمیم‌گیری در بورس ایران</p><span class="status">نسخه آزمایشی ۰.۲ • تحلیل با داده ورودی کاربر</span></header>
+<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="watch">دیده‌بان</button><button data-tab="risk">مدیریت سرمایه</button></nav>
+<section id="home">
+<div class="grid">
+<div class="card"><div class="muted">وضعیت اتصال بازار</div><div class="metric" style="font-size:19px;margin:8px 0">داده زنده متصل نیست</div><span class="pill warn">نیازمند منبع داده معتبر</span></div>
+<div class="card"><div class="muted">نمادهای دیده‌بان</div><div class="metric" id="watchCount">۰</div><span class="muted">ذخیره‌شده روی همین دستگاه</span></div>
+</div>
+<div class="card"><h2>قواعد بنیادی بی‌دولت</h2><div class="stock"><div class="row"><b>EPS</b><span class="pill">مثبت و قابل‌قبول</span></div><p class="muted">EPS منفی یا بسیار پایین، هشدار بنیادی محسوب می‌شود.</p></div><div class="stock"><div class="row"><b>DPS</b><span class="pill">سود تقسیمی معنادار</span></div><p class="muted">DPS صفر، منفی یا بسیار پایین نباید به‌عنوان مزیت تقسیم سود معرفی شود.</p></div><div class="stock"><div class="row"><b>ریسک معامله</b><span class="pill">حد ضرر اجباری</span></div><p class="muted">بدون قیمت ورود، حد ضرر و نسبت سود به زیان مناسب، پیشنهاد خرید صادر نمی‌شود.</p></div></div>
+<div class="card"><h2>شروع سریع</h2><p class="muted">برای تحلیل یک نماد، اطلاعات آخرین تابلو و داده بنیادی را در بخش «تحلیل نماد» وارد کن. برنامه نتیجه را روی دستگاه نگه می‌دارد.</p><button class="btn primary" onclick="go('analyze')">تحلیل یک نماد</button></div>
+</section>
+<section id="analyze" class="hidden">
+<div class="card"><h2>تحلیل بنیادی و معاملاتی</h2><p class="muted">اطلاعات را از تابلو و منابع معتبر وارد کن؛ این نسخه هنوز به TSETMC یا کارگزاری متصل نیست.</p>
+<div class="formgrid">
+<div class="field"><label>نماد</label><input id="sym" value="وتوصا" placeholder="مثلاً وتوصا"></div>
+<div class="field"><label>قیمت فعلی (ریال)</label><input id="price" type="number" min="0" placeholder="قیمت تابلو"></div>
+<div class="field"><label>EPS (ریال)</label><input id="eps" type="number" placeholder="EPS"></div>
+<div class="field"><label>DPS (ریال)</label><input id="dps" type="number" placeholder="DPS"></div>
+<div class="field"><label>قدرت خریدار به فروشنده</label><input id="power" type="number" step=".01" placeholder="مثلاً 1.4"></div>
+<div class="field"><label>ورود پول حقیقی (میلیون تومان)</label><input id="flow" type="number" placeholder="مثبت یا منفی"></div>
+<div class="field"><label>درصد تغییر روز</label><input id="change" type="number" step=".01" placeholder="مثلاً 1.2"></div>
+<div class="field"><label>نقدشوندگی / وضعیت تابلو</label><select id="liquidity"><option value="ok">عادی</option><option value="weak">ضعیف یا کم‌معامله</option><option value="buyq">صف خرید</option><option value="sellq">صف فروش</option></select></div>
+</div><div class="actions"><button class="btn primary" onclick="analyze()">تحلیل و ذخیره</button><button class="btn" onclick="clearForm()">پاک‌کردن</button></div><div id="analysisResult" class="result hidden" aria-live="polite"></div></div>
+</section>
+<section id="watch" class="hidden"><div class="card"><div class="row"><h2>دیده‌بان من</h2><button class="btn" onclick="go('analyze')">+ افزودن نماد</button></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
+<section id="risk" class="hidden"><div class="card"><h2>محاسبه حجم خرید و حد ضرر</h2><p class="muted">با سقف ریسک انتخابی، تعداد سهم قابل‌خرید محاسبه می‌شود.</p>
+<div class="formgrid"><div class="field"><label>سرمایه (تومان)</label><input id="capital" type="number" value="50000000"></div><div class="field"><label>ریسک مجاز کل سرمایه (%)</label><input id="riskPct" type="number" value="2" step=".1"></div><div class="field"><label>قیمت ورود (ریال)</label><input id="entry" type="number"></div><div class="field"><label>حد ضرر (ریال)</label><input id="stop" type="number"></div></div><button class="btn primary" onclick="calcRisk()">محاسبه تعداد سهم</button><div id="riskResult" class="result hidden"></div></div></section>
+<footer class="foot">مهم: این نسخه نمونه اولیه آفلاین است. قیمت‌ها و سیگنال زنده دریافت نمی‌کند و سفارش ثبت نمی‌کند. تحلیل خروجی فقط بر اساس داده‌ای است که وارد می‌کنی؛ پیش از معامله، اطلاعات را از منبع رسمی بررسی کن. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
+function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+function fa(n){return Number(n).toLocaleString('fa-IR');}
+function analyze(){
+ const d={symbol:$('sym').value.trim().toUpperCase(),price:+$('price').value,eps:+$('eps').value,dps:+$('dps').value,power:+$('power').value,flow:+$('flow').value,change:+$('change').value,liquidity:$('liquidity').value};
+ if(!d.symbol||!d.price||!$('eps').value||!$('dps').value){alert('نماد، قیمت، EPS و DPS را وارد کن.');return;}
+ let flags=[],score=0;
+ if(d.eps<=0)flags.push('EPS منفی یا صفر است؛ از فهرست فرصت‌های بنیادی حذف شود.');else if(d.eps<100)flags.push('EPS پایین است؛ نیازمند بررسی بیشتر.');else score++;
+ if(d.dps<=0)flags.push('DPS صفر یا منفی است؛ مزیت تقسیم سود ندارد.');else if(d.dps<50)flags.push('DPS پایین است و نباید سود تقسیمی بالا تلقی شود.');else score++;
+ if(d.power>1.2)score++;else if(d.power>0)flags.push('قدرت خریدار برتری مشخصی ندارد.');
+ if(d.flow>0)score++;else flags.push('ورود پول حقیقی تأیید نشده است.');
+ if(d.liquidity==='sellq')flags.push('صف فروش: ریسک نقدشوندگی بالاست.');if(d.liquidity==='buyq')flags.push('صف خرید: از تعقیب قیمت و خرید هیجانی پرهیز کن.');if(d.liquidity==='weak')flags.push('نقدشوندگی ضعیف است.');
+ const pe=d.eps>0?(d.price/d.eps).toFixed(1):'—';
+ let verdict=(d.eps<=0||d.dps<=0||d.liquidity==='sellq'||score<2)?'فعلاً تأیید خرید نمی‌شود':'نیازمند بررسی تکمیلی؛ سیگنال قطعی خرید نیست';
+ const result=$('analysisResult');result.classList.remove('hidden');result.innerHTML=`<b>${d.symbol} — ${verdict}</b><br>نسبت P/E محاسباتی: ${pe}<br>امتیاز اولیه: ${score} از 4<br>${flags.length?flags.map(x=>'• '+x).join('<br>'):'• هشدار بنیادی فوری در داده‌های واردشده دیده نشد.'}<br><span class="small">این امتیاز ساده غربالگری است، نه پیش‌بینی قیمت. برای تصمیم نهایی، سابقه سود، NAV، گزارش‌های کدال، حجم و روند قیمت هم لازم است.</span>`;
+ saved=saved.filter(x=>x.symbol!==d.symbol);saved.unshift({...d,verdict,pe});saved=saved.slice(0,30);localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();
+}
+function render(){ $('watchCount').textContent=fa(saved.length);$('watchList').innerHTML=saved.length?saved.map(x=>`<div class="stock"><div class="row"><span class="symbol">${x.symbol}</span><span class="pill ${x.verdict.includes('تأیید')?'warn':''}">${x.verdict}</span></div><div class="muted">قیمت ${fa(x.price)} ریال • EPS ${fa(x.eps)} • DPS ${fa(x.dps)} • P/E ${x.pe}</div></div>`).join(''):'<p class="muted">هنوز نمادی ذخیره نشده است.</p>';}
+function clearForm(){['sym','price','eps','dps','power','flow','change'].forEach(id=>$(id).value='');$('analysisResult').classList.add('hidden');}
+function calcRisk(){let c=+$('capital').value,r=+$('riskPct').value,e=+$('entry').value,s=+$('stop').value;let out=$('riskResult');out.classList.remove('hidden');if(!c||!e||!s||s>=e||r<=0){out.textContent='مقادیر را بررسی کن؛ حد ضرر باید پایین‌تر از قیمت ورود باشد.';return;}let riskMoney=c*r/100,qty=Math.floor(riskMoney/((e-s)/10));let cost=qty*e/10;out.innerHTML=`حداکثر زیان برنامه‌ریزی‌شده: <b>${fa(riskMoney)} تومان</b><br>تعداد سهم پیشنهادی بر اساس این ریسک: <b>${fa(qty)} سهم</b><br>ارزش تقریبی خرید: <b>${fa(Math.round(cost))} تومان</b><br><span class="small">کارمزد، دامنه نوسان، لغزش قیمت و ریسک شکاف قیمت لحاظ نشده است. تعداد نهایی باید با نقدشوندگی و اندازه موقعیت تطبیق داده شود.</span>`;}
+render();
+</script></body></html>
