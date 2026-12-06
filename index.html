@@ -59,7 +59,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
-async async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
+async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
@@ -192,7 +192,7 @@ async function screenCandidate(row){
   return {...row,fundamentals:fund,signal,fundamentalOK,flowOK,whaleOK,volumeOK,persistenceOK,positiveDays,historyDays:recent.length};
  }catch(e){return {...row,fundamentals:{eps:0,dps:0},signal:false,error:e.message,persistenceOK:false,positiveDays:0,historyDays:0};}
 }
-async async function scanWholeMarket(){
+async function scanWholeMarket(){
  if(!marketRows.length||!flowRows.length){
   $('scanProgress').classList.remove('hidden');$('scanProgress').textContent='ابتدا داده‌های بازار را دریافت می‌کنم…';
   await refreshMarket();
