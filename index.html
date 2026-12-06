@@ -74,6 +74,24 @@ function pickArray(obj,key){const v=obj&&obj[key];return Array.isArray(v)?v:(v&&
 function nval(o,keys){for(const k of keys){const v=o&&o[k];if(v!==undefined&&v!==null&&v!==''&&!Number.isNaN(Number(v)))return Number(v);}return 0;}
 function sval(o,keys){for(const k of keys){const v=o&&o[k];if(v!==undefined&&v!==null&&String(v).trim())return String(v);}return '';}
 function statusText(t,ok){$('liveStatus').textContent=t;$('homeConnection').textContent=ok?'اتصال برقرار شد':'اتصال ناموفق';$('homeConnectionDetail').textContent=t;$('homeConnectionDetail').className='pill '+(ok?'':'warn');}
+let intradayTimer=null, intradayBusy=false;
+function startIntradayWatch(){
+ if(intradayTimer)clearInterval(intradayTimer);
+ if(!marketRows.length&&!flowRows.length)refreshMarket();
+ // بازبینی دوره‌ای در ساعات معمول بازار تهران؛ در تعطیلات نیز دکمه دستی فعال می‌ماند.
+ intradayTimer=setInterval(()=>{
+  const now=new Date();
+  const tehran=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Tehran'}));
+  const day=tehran.getDay(),mins=tehran.getHours()*60+tehran.getMinutes();
+  const tradingDay=day>=6||day===3; // شنبه تا چهارشنبه
+  const tradingHours=mins>=9*60&&mins<=12*60+45;
+  if(tradingDay&&tradingHours&&!intradayBusy){
+   intradayBusy=true;
+   refreshMarket().finally(()=>{intradayBusy=false;});
+  }
+ },90000);
+}
+startIntradayWatch();
 async function refreshMarket(){
  const b=$('refreshBtn');if(b){b.disabled=true;b.textContent='در حال دریافت…';}
  $('marketMessage').textContent='در حال ارتباط با TSETMC…';
@@ -209,7 +227,7 @@ async function screenWhaleCandidates(rows){
  if(progress)progress.textContent='غربالگری تمام شد: '+fa(sorted.length)+' نماد بررسی شد • '+fa(sorted.filter(x=>x.signal).length)+' نماد واجد تمام شروط اولیه بودند. زمان: '+new Date().toLocaleString('fa-IR');
  $('moneyFlowList').innerHTML=sorted.length?sorted.map(x=>{
   const m=x.metrics, f=x.fundamentals||{};
-  const status=x.signal?'<span class="pill">سیگنال اولیه</span>':'<span class="pill warn">بدون سیگنال</span>';
+  const status=x.signal?'<span class="pill">سیگنال اولیه امروز</span>':'<span class="pill warn">بدون سیگنال</span>';
   const whale=m.largeBuyer?'میانگین خرید هر کد بزرگ':m.concentrated?'تمرکز خرید بالا':m.instBuy?'خالص خرید حقوقی مثبت':'ورود پول';
   const reasons=[];
   if(!x.fundamentalOK)reasons.push('EPS/DPS تأیید مثبت نشده');
@@ -221,7 +239,7 @@ async function screenWhaleCandidates(rows){
    '<div class="muted">خالص حقیقی: '+fa(Math.round(m.netIcash))+' تومان • خالص حقوقی: '+fa(Math.round(m.netNcash))+' تومان</div>'+
    '<div class="muted">میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • '+whale+'</div>'+
    '<div class="muted">حجم نسبت به مبنا: '+m.relative.toFixed(2)+' برابر • ورود پول مثبت: '+(x.positiveDays||0)+' از '+(x.historyDays||0)+' جلسه اخیر • EPS: '+(f.eps?fa(f.eps):'نامشخص')+' • DPS: '+(f.dps?fa(f.dps):'نامشخص')+'</div>'+
-   (x.signal?'<div class="muted">شرایط غربالگری بنیادی و ورود پول درشت برقرار است؛ قبل از ورود، نمودار و حد ضرر بررسی شود.</div>':'<div class="muted">'+reasons.join(' • ')+'</div>')+
+   (x.signal?'<div class="muted">شرایط غربالگری بنیادی و ورود پول درشت برقرار است؛ زمان بررسی: '+new Date().toLocaleTimeString('fa-IR')+' • قبل از ورود، نمودار و حد ضرر بررسی شود.</div>':'<div class="muted">'+reasons.join(' • ')+'</div>')+
    '<button class="btn" onclick="openWhaleSymbol(\''+x.symbol+'\')">جزئیات بررسی</button></div>';
  }).join(''):'<p class="muted">داده کافی برای رتبه‌بندی به دست نیامد.</p>';
 }
