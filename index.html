@@ -239,7 +239,7 @@ async function screenWhaleCandidates(rows){
  '<div class="muted">میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • حجم/میانگین ۲۰روزه: '+(t.available?t.volumeRatio.toFixed(2)+' برابر':'ناموجود')+'</div>'+
  '<div class="muted">تکنیکال: '+(t.available?t.score+'/۳۵':'ناموجود')+' • ورود پول مثبت: '+x.positiveDays+' از '+x.historyDays+' جلسه</div>'+
  (x.candidate?'<div class="muted">نامزد بررسی اولیه است؛ تأیید بنیادی و سیگنال‌های بیرونی هنوز لازم است.</div>':'<div class="muted">'+why.join(' • ')+'</div>')+
- '<button class="btn" onclick="openWhaleSymbol(\\''+escapeHTML(x.symbol)+'\\')">جزئیات بررسی</button></div>';
+ '<button class="btn" onclick="openWhaleSymbol(\''+escapeHTML(x.symbol)+'\')">جزئیات بررسی</button></div>';
 }).join(''):'<p class="muted">داده کافی برای رتبه‌بندی به دست نیامد.</p>';
 }
 function activeSymbolInput(){return document.querySelector('#analyze:not(.hidden)')?$('onlineSymbolAnalyze'):$('onlineSymbolLive');}
