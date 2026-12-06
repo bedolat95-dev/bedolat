@@ -54,7 +54,7 @@ check('Research directory includes stock websites and Telegram/Instagram sources
     'https://t.me/nabzebourse_ir', 'https://t.me/s/tehbours',
     'https://t.me/s/BazarBourseTehran', 'https://t.me/Rasadsahm_ir',
     'https://telegram.me/s/boursenews', 'https://instagram.com/rasadsahm',
-    'https://instagram.com/ava.agah', 'https://instagram.com/mofidsecurities', 'https://www.instagram.com/kahangi_arash/'
+    'https://instagram.com/ava.agah', 'https://instagram.com/mofidsecurities', 'https://www.instagram.com/kahangi_arash/', 'https://www.instagram.com/ahwazbourse/'
   ];
   const missing = required.filter(url => !html.includes(url));
   if (missing.length) throw new Error('Missing research sources: ' + missing.join(', '));
