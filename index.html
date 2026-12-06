@@ -38,18 +38,18 @@
 </div>
 <div id="marketMessage" class="result">برای دریافت اطلاعات بازار، دکمه به‌روزرسانی را بزن.</div><div class="muted" id="marketTime">زمان دریافت: —</div>
 </div>
-<div class="card"><h2>جست‌وجو و تحلیل آنلاین نماد</h2><div class="field"><label>نام نماد (مثلاً فولاد، وبملت، کاما)</label><input id="onlineSymbol" placeholder="نماد را وارد کن"></div><button class="btn primary" onclick="analyzeOnlineSymbol()">دریافت تحلیل اینترنتی</button><div id="onlineSymbolResult" class="result hidden" aria-live="polite"></div></div>
+<div class="card"><h2>جست‌وجو و تحلیل آنلاین نماد</h2><div class="field"><label>نام نماد (مثلاً فولاد، وبملت، کاما)</label><input id="onlineSymbolLive" placeholder="نماد را وارد کن"></div><button class="btn primary" onclick="analyzeOnlineSymbol()">دریافت تحلیل اینترنتی</button><div id="onlineSymbolLiveResult" class="result hidden" aria-live="polite"></div></div>
 <div class="card"><div class="row"><h2>ردیابی ورود پول حقیقی</h2><span class="pill warn">غربالگری، نه شناسایی قطعی نهنگ</span></div><p class="muted">نمادهایی که ورود خالص پول حقیقی دارند. این داده هویت خریدار یا مالک نهایی را مشخص نمی‌کند.</p><div id="moneyFlowList"><p class="muted">ابتدا بازار را به‌روزرسانی کن.</p></div></div>
 </section>
 
 <section id="analyze" class="hidden">
 <div class="card"><h2>تحلیل خودکار نماد</h2><p class="muted">فقط نماد را وارد کن؛ قیمت، EPS، DPS، جریان حقیقی/حقوقی و وضعیت بنیادی به‌صورت خودکار از منابع بازار و اطلاعیه‌ها بررسی می‌شوند. اگر داده معتبر نباشد، سیگنال خرید صادر نمی‌شود.</p>
-<div class="field"><label>نماد</label><input id="onlineSymbol" placeholder="مثلاً فولاد، وبملت، کاما"></div>
+<div class="field"><label>نماد</label><input id="onlineSymbolAnalyze" placeholder="مثلاً فولاد، وبملت، کاما"></div>
 <div class="actions"><button class="btn primary" onclick="analyzeOnlineSymbol()">بررسی خودکار و صدور سیگنال</button><button class="btn" onclick="go('live');refreshMarket()">بازگشت به دیده‌بان پول درشت</button></div>
-<div id="onlineSymbolResult" class="result hidden" aria-live="polite"></div></div>
+<div id="onlineSymbolAnalyzeResult" class="result hidden" aria-live="polite"></div></div>
 </section>
 <section id="watch" class="hidden"><div class="card"><div class="row"><h2>دیده‌بان من</h2><button class="btn" onclick="go('analyze')">+ افزودن نماد</button></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
-<section id="risk" class="hidden"><div class="card"><h2>محاسبه حجم خرید و حد ضرر</h2><p class="muted">با سقف ریسک انتخابی، تعداد سهم قابل‌خرید محاسبه می‌شود.</p>
+<section id="risk" class="hidden"><div class="card"><h2>محاسبه حجم خرید و حد ضرر</h2><p class="muted">این بخش اختیاری و جدا از تحلیل خودکار است؛ برای تحلیل نماد نیازی به واردکردن سرمایه، قیمت ورود یا حد ضرر نیست.</p>
 <div class="formgrid"><div class="field"><label>سرمایه (تومان)</label><input id="capital" type="number" value="50000000"></div><div class="field"><label>ریسک مجاز کل سرمایه (%)</label><input id="riskPct" type="number" value="2" step=".1"></div><div class="field"><label>قیمت ورود (ریال)</label><input id="entry" type="number"></div><div class="field"><label>حد ضرر (ریال)</label><input id="stop" type="number"></div></div><button class="btn primary" onclick="calcRisk()">محاسبه تعداد سهم</button><div id="riskResult" class="result hidden"></div></div></section>
 <footer class="foot">مهم: این نسخه آزمایشی داده‌های عمومی TSETMC را می‌خواند؛ سفارش ثبت نمی‌کند و به کارگزاری متصل نیست. دسترسی منبع ممکن است بر اساس موقعیت شبکه محدود شود. تحلیل بر اساس داده‌های دریافتی از TSETMC و اطلاعات در دسترس کدال است؛ اگر منبعی در دسترس نباشد، سیگنال صادر نمی‌شود. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
 </main>
@@ -59,7 +59,7 @@ function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.tog
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
 function render(){ $('watchCount').textContent=fa(saved.length);$('watchList').innerHTML=saved.length?saved.map(x=>`<div class="stock"><div class="row"><span class="symbol">${x.symbol}</span><span class="pill ${x.verdict.includes('تأیید')?'warn':''}">${x.verdict}</span></div><div class="muted">قیمت ${fa(x.price)} ریال • EPS ${fa(x.eps)} • DPS ${fa(x.dps)} • P/E ${x.pe}</div></div>`).join(''):'<p class="muted">هنوز نمادی ذخیره نشده است.</p>';}
-function clearForm(){['sym','price','eps','dps','power','flow','change'].forEach(id=>$(id).value='');$('analysisResult').classList.add('hidden');}
+
 function calcRisk(){let c=+$('capital').value,r=+$('riskPct').value,e=+$('entry').value,s=+$('stop').value;let out=$('riskResult');out.classList.remove('hidden');if(!c||!e||!s||s>=e||r<=0){out.textContent='مقادیر را بررسی کن؛ حد ضرر باید پایین‌تر از قیمت ورود باشد.';return;}let riskMoney=c*r/100,qty=Math.floor(riskMoney/((e-s)/10));let cost=qty*e/10;out.innerHTML=`حداکثر زیان برنامه‌ریزی‌شده: <b>${fa(riskMoney)} تومان</b><br>تعداد سهم پیشنهادی بر اساس این ریسک: <b>${fa(qty)} سهم</b><br>ارزش تقریبی خرید: <b>${fa(Math.round(cost))} تومان</b><br><span class="small">کارمزد، دامنه نوسان، لغزش قیمت و ریسک شکاف قیمت لحاظ نشده است. تعداد نهایی باید با نقدشوندگی و اندازه موقعیت تطبیق داده شود.</span>`;}
 render();
 
@@ -207,12 +207,14 @@ async function screenWhaleCandidates(rows){
    '<button class="btn" onclick="openWhaleSymbol(\''+x.symbol+'\')">جزئیات بررسی</button></div>';
  }).join(''):'<p class="muted">داده کافی برای رتبه‌بندی به دست نیامد.</p>';
 }
+function activeSymbolInput(){return document.querySelector('#analyze:not(.hidden)')?$('onlineSymbolAnalyze'):$('onlineSymbolLive');}
+function activeSymbolResult(){return document.querySelector('#analyze:not(.hidden)')?$('onlineSymbolAnalyzeResult'):$('onlineSymbolLiveResult');}
 async function openWhaleSymbol(symbol){
- $('onlineSymbol').value=symbol;go('analyze');await analyzeOnlineSymbol();
+ $('onlineSymbolAnalyze').value=symbol;go('analyze');await analyzeOnlineSymbol();
 }
 
 async function analyzeOnlineSymbol(){
- const symbol=$('onlineSymbol').value.trim();const box=$('onlineSymbolResult');
+ const symbol=activeSymbolInput().value.trim();const box=activeSymbolResult();
  if(!symbol){alert('نام نماد را وارد کن.');return;}
  box.classList.remove('hidden');box.textContent='در حال دریافت تابلو، EPS و سابقه DPS از منابع بازار…';
  try{
@@ -280,7 +282,7 @@ async function searchMarketSymbols(){
 }
 function chooseSearchResult(index){
  const x=(window.__bedolatSearchResults||[])[index];if(!x)return;
- $('onlineSymbol').value=x.lVal18AFC||'';
+ $('onlineSymbolAnalyze').value=x.lVal18AFC||'';
  go('analyze');analyzeOnlineSymbol();
 }
 
