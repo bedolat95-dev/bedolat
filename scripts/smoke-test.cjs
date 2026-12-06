@@ -4,7 +4,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const checks = [];
 function check(name, fn) {
   try { fn(); checks.push({name, ok:true}); }
-  catch (e) { checks.push({name, ok:false, error:e.message}); }
+  catch (e) { checks.push({name, ok:false, error:e.stack || e.message}); }
 }
 check('Inline JavaScript parses', () => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
