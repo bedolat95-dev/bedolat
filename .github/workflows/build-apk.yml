@@ -28,6 +28,8 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Install dependencies
         run: npm install
+      - name: Run UI and market radar smoke tests
+        run: node scripts/smoke-test.cjs
       - name: Prepare web app
         run: npm run build:web
       - name: Generate Android project
