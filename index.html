@@ -16,7 +16,7 @@
 <div class="card"><div class="muted">نمادهای دیده‌بان</div><div class="metric" id="watchCount">۰</div><span class="muted">ذخیره‌شده روی همین دستگاه</span></div>
 </div>
 <div class="card"><h2>قواعد بنیادی بی‌دولت</h2><div class="stock"><div class="row"><b>EPS</b><span class="pill">مثبت و قابل‌قبول</span></div><p class="muted">EPS منفی یا بسیار پایین، هشدار بنیادی محسوب می‌شود.</p></div><div class="stock"><div class="row"><b>DPS</b><span class="pill">سود تقسیمی معنادار</span></div><p class="muted">DPS صفر، منفی یا بسیار پایین نباید به‌عنوان مزیت تقسیم سود معرفی شود.</p></div><div class="stock"><div class="row"><b>ریسک معامله</b><span class="pill">حد ضرر اجباری</span></div><p class="muted">بدون قیمت ورود، حد ضرر و نسبت سود به زیان مناسب، پیشنهاد خرید صادر نمی‌شود.</p></div></div>
-<div class="card"><h2>شروع سریع</h2><p class="muted">برای تحلیل یک نماد، اطلاعات آخرین تابلو و داده بنیادی را در بخش «تحلیل نماد» وارد کن. برنامه نتیجه را روی دستگاه نگه می‌دارد.</p><button class="btn primary" onclick="go('analyze')">تحلیل یک نماد</button></div>
+<div class="card"><h2>شروع سریع</h2><p class="muted">بی‌دولت خودش داده تابلو، EPS و DPS را بررسی می‌کند. در دیده‌بان، تمرکز اصلی روی ورود پول درشت و خریدهای غیرعادی است.</p><button class="btn primary" onclick="go('live');refreshMarket()">بررسی بازار و ورود پول بزرگ</button></div>
 </section>
 
 <section id="live" class="hidden">
@@ -34,42 +34,21 @@
 </section>
 
 <section id="analyze" class="hidden">
-<div class="card"><h2>تحلیل بنیادی و معاملاتی</h2><p class="muted">اطلاعات را از تابلو و منابع معتبر وارد کن؛ این نسخه هنوز به TSETMC یا کارگزاری متصل نیست.</p>
-<div class="formgrid">
-<div class="field"><label>نماد</label><input id="sym" value="وتوصا" placeholder="مثلاً وتوصا"></div>
-<div class="field"><label>قیمت فعلی (ریال)</label><input id="price" type="number" min="0" placeholder="قیمت تابلو"></div>
-<div class="field"><label>EPS (ریال)</label><input id="eps" type="number" placeholder="EPS"></div>
-<div class="field"><label>DPS (ریال)</label><input id="dps" type="number" placeholder="DPS"></div>
-<div class="field"><label>قدرت خریدار به فروشنده</label><input id="power" type="number" step=".01" placeholder="مثلاً 1.4"></div>
-<div class="field"><label>ورود پول حقیقی (میلیون تومان)</label><input id="flow" type="number" placeholder="مثبت یا منفی"></div>
-<div class="field"><label>درصد تغییر روز</label><input id="change" type="number" step=".01" placeholder="مثلاً 1.2"></div>
-<div class="field"><label>نقدشوندگی / وضعیت تابلو</label><select id="liquidity"><option value="ok">عادی</option><option value="weak">ضعیف یا کم‌معامله</option><option value="buyq">صف خرید</option><option value="sellq">صف فروش</option></select></div>
-</div><div class="actions"><button class="btn primary" onclick="analyze()">تحلیل و ذخیره</button><button class="btn" onclick="clearForm()">پاک‌کردن</button></div><div id="analysisResult" class="result hidden" aria-live="polite"></div></div>
+<div class="card"><h2>تحلیل خودکار نماد</h2><p class="muted">فقط نماد را وارد کن؛ قیمت، EPS، DPS، جریان حقیقی/حقوقی و وضعیت بنیادی به‌صورت خودکار از منابع بازار و اطلاعیه‌ها بررسی می‌شوند. اگر داده معتبر نباشد، سیگنال خرید صادر نمی‌شود.</p>
+<div class="field"><label>نماد</label><input id="onlineSymbol" placeholder="مثلاً فولاد، وبملت، کاما"></div>
+<div class="actions"><button class="btn primary" onclick="analyzeOnlineSymbol()">بررسی خودکار و صدور سیگنال</button><button class="btn" onclick="go('live');refreshMarket()">بازگشت به دیده‌بان پول درشت</button></div>
+<div id="onlineSymbolResult" class="result hidden" aria-live="polite"></div></div>
 </section>
 <section id="watch" class="hidden"><div class="card"><div class="row"><h2>دیده‌بان من</h2><button class="btn" onclick="go('analyze')">+ افزودن نماد</button></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
 <section id="risk" class="hidden"><div class="card"><h2>محاسبه حجم خرید و حد ضرر</h2><p class="muted">با سقف ریسک انتخابی، تعداد سهم قابل‌خرید محاسبه می‌شود.</p>
 <div class="formgrid"><div class="field"><label>سرمایه (تومان)</label><input id="capital" type="number" value="50000000"></div><div class="field"><label>ریسک مجاز کل سرمایه (%)</label><input id="riskPct" type="number" value="2" step=".1"></div><div class="field"><label>قیمت ورود (ریال)</label><input id="entry" type="number"></div><div class="field"><label>حد ضرر (ریال)</label><input id="stop" type="number"></div></div><button class="btn primary" onclick="calcRisk()">محاسبه تعداد سهم</button><div id="riskResult" class="result hidden"></div></div></section>
-<footer class="foot">مهم: این نسخه آزمایشی داده‌های عمومی TSETMC را می‌خواند؛ سفارش ثبت نمی‌کند و به کارگزاری متصل نیست. دسترسی منبع ممکن است بر اساس موقعیت شبکه محدود شود. تحلیل خروجی فقط بر اساس داده‌ای است که وارد می‌کنی؛ پیش از معامله، اطلاعات را از منبع رسمی بررسی کن. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
+<footer class="foot">مهم: این نسخه آزمایشی داده‌های عمومی TSETMC را می‌خواند؛ سفارش ثبت نمی‌کند و به کارگزاری متصل نیست. دسترسی منبع ممکن است بر اساس موقعیت شبکه محدود شود. تحلیل بر اساس داده‌های دریافتی از TSETMC و اطلاعات در دسترس کدال است؛ اگر منبعی در دسترس نباشد، سیگنال صادر نمی‌شود. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
-function analyze(){
- const d={symbol:$('sym').value.trim().toUpperCase(),price:+$('price').value,eps:+$('eps').value,dps:+$('dps').value,power:+$('power').value,flow:+$('flow').value,change:+$('change').value,liquidity:$('liquidity').value};
- if(!d.symbol||!d.price||!$('eps').value||!$('dps').value){alert('نماد، قیمت، EPS و DPS را وارد کن.');return;}
- let flags=[],score=0;
- if(d.eps<=0)flags.push('EPS منفی یا صفر است؛ از فهرست فرصت‌های بنیادی حذف شود.');else if(d.eps<100)flags.push('EPS پایین است؛ نیازمند بررسی بیشتر.');else score++;
- if(d.dps<=0)flags.push('DPS صفر یا منفی است؛ مزیت تقسیم سود ندارد.');else if(d.dps<50)flags.push('DPS پایین است و نباید سود تقسیمی بالا تلقی شود.');else score++;
- if(d.power>1.2)score++;else if(d.power>0)flags.push('قدرت خریدار برتری مشخصی ندارد.');
- if(d.flow>0)score++;else flags.push('ورود پول حقیقی تأیید نشده است.');
- if(d.liquidity==='sellq')flags.push('صف فروش: ریسک نقدشوندگی بالاست.');if(d.liquidity==='buyq')flags.push('صف خرید: از تعقیب قیمت و خرید هیجانی پرهیز کن.');if(d.liquidity==='weak')flags.push('نقدشوندگی ضعیف است.');
- const pe=d.eps>0?(d.price/d.eps).toFixed(1):'—';
- let verdict=(d.eps<=0||d.dps<=0||d.liquidity==='sellq'||score<2)?'فعلاً تأیید خرید نمی‌شود':'نیازمند بررسی تکمیلی؛ سیگنال قطعی خرید نیست';
- const result=$('analysisResult');result.classList.remove('hidden');result.innerHTML=`<b>${d.symbol} — ${verdict}</b><br>نسبت P/E محاسباتی: ${pe}<br>امتیاز اولیه: ${score} از 4<br>${flags.length?flags.map(x=>'• '+x).join('<br>'):'• هشدار بنیادی فوری در داده‌های واردشده دیده نشد.'}<br><span class="small">این امتیاز ساده غربالگری است، نه پیش‌بینی قیمت. برای تصمیم نهایی، سابقه سود، NAV، گزارش‌های کدال، حجم و روند قیمت هم لازم است.</span>`;
- saved=saved.filter(x=>x.symbol!==d.symbol);saved.unshift({...d,verdict,pe});saved=saved.slice(0,30);localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();
-}
 function render(){ $('watchCount').textContent=fa(saved.length);$('watchList').innerHTML=saved.length?saved.map(x=>`<div class="stock"><div class="row"><span class="symbol">${x.symbol}</span><span class="pill ${x.verdict.includes('تأیید')?'warn':''}">${x.verdict}</span></div><div class="muted">قیمت ${fa(x.price)} ریال • EPS ${fa(x.eps)} • DPS ${fa(x.dps)} • P/E ${x.pe}</div></div>`).join(''):'<p class="muted">هنوز نمادی ذخیره نشده است.</p>';}
 function clearForm(){['sym','price','eps','dps','power','flow','change'].forEach(id=>$(id).value='');$('analysisResult').classList.add('hidden');}
 function calcRisk(){let c=+$('capital').value,r=+$('riskPct').value,e=+$('entry').value,s=+$('stop').value;let out=$('riskResult');out.classList.remove('hidden');if(!c||!e||!s||s>=e||r<=0){out.textContent='مقادیر را بررسی کن؛ حد ضرر باید پایین‌تر از قیمت ورود باشد.';return;}let riskMoney=c*r/100,qty=Math.floor(riskMoney/((e-s)/10));let cost=qty*e/10;out.innerHTML=`حداکثر زیان برنامه‌ریزی‌شده: <b>${fa(riskMoney)} تومان</b><br>تعداد سهم پیشنهادی بر اساس این ریسک: <b>${fa(qty)} سهم</b><br>ارزش تقریبی خرید: <b>${fa(Math.round(cost))} تومان</b><br><span class="small">کارمزد، دامنه نوسان، لغزش قیمت و ریسک شکاف قیمت لحاظ نشده است. تعداد نهایی باید با نقدشوندگی و اندازه موقعیت تطبیق داده شود.</span>`;}
@@ -110,20 +89,158 @@ async function refreshMarket(){
  }catch(e){const msg=e.name==='AbortError'?'پاسخ سرور بیش از ۱۶ ثانیه طول کشید.':e.message;$('marketMessage').textContent='اتصال به بورس برقرار نشد: '+msg+'. احتمال دارد TSETMC دسترسی شبکه خارج از ایران را محدود کرده باشد.';statusText('دریافت داده ناموفق',false);}
  finally{if(b){b.disabled=false;b.textContent='به‌روزرسانی';}}
 }
-function renderFlow(){
- const byCode=new Map();for(const x of marketRows){const id=sval(x,['insCode','inscode']);if(id)byCode.set(id,x);}
- const rows=flowRows.map(x=>{const id=sval(x,['insCode','inscode']);const q=byCode.get(id)||{};const symbol=sval(x,['lVal18AFC','symbol'])||sval(q,['lVal18AFC'])||sval(x.instrument,['lVal18AFC'])||'کد '+id.slice(-5);const buy=nval(x,['buy_I_Volume','buyIVolume']);const sell=nval(x,['sell_I_Volume','sellIVolume']);const net=buy-sell;const buyers=nval(x,['buy_CountI','buyCountI']);const avg=buyers>0?buy/buyers:0;const price=nval(q,['pClosing','pc','pDrCotVal','pl']);return {symbol,id,net,avg,price};}).filter(x=>x.net>0).sort((a,b)=>b.net-a.net).slice(0,12);
- $('moneyFlowList').innerHTML=rows.length?rows.map(x=>'<div class="stock"><div class="row"><span class="symbol">'+x.symbol+'</span><span class="pill">ورود خالص حقیقی</span></div><div class="muted">خالص حجم خرید: '+fa(x.net)+' سهم • میانگین خرید هر کد: '+fa(Math.round(x.avg))+' سهم</div>'+(x.price?'<div class="muted">قیمت پایانی: '+fa(x.price)+' ریال</div>':'')+'</div>').join(''):'<p class="muted">داده کافی برای رتبه‌بندی ورود پول دریافت نشد.</p>';
+
+function moneyToman(shares,price){return shares*price/10;}
+function safeNum(v){if(v===null||v===undefined)return 0;let s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g,'').trim();let n=Number(s);return Number.isFinite(n)?n:0;}
+async function rawText(url){
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),18000);
+ try{const res=await fetch(url,{headers:{'Accept':'text/plain,application/json,*/*'},signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);return await res.text();}
+ finally{clearTimeout(timer);}
 }
-async function analyzeOnlineSymbol(){
- const symbol=$('onlineSymbol').value.trim();const box=$('onlineSymbolResult');if(!symbol){alert('نام نماد را وارد کن.');return;}box.classList.remove('hidden');box.textContent='در حال جست‌وجوی نماد و دریافت تابلو…';
+function parseDps(raw){
+ if(!raw)return 0;
+ let txt=String(raw).replace(/^\uFEFF/,'').trim();
+ try{const j=JSON.parse(txt);const a=pickArray(j,'dpsData');if(a.length)return safeNum(a[0].cashEarningsPerShare||a[0].cash_earnings_per_share||a[0].dps);}catch(e){}
+ const rows=txt.split(/[;\r\n]+/).map(x=>x.trim()).filter(Boolean);
+ const vals=[];
+ for(const row of rows){
+  const cells=row.split(/[,@|]/).map(x=>x.trim());
+  if(cells.length<2)continue;
+  const last=safeNum(cells[cells.length-1]);
+  if(last>0)vals.push(last);
+ }
+ return vals.length?vals[0]:0;
+}
+async function getFundamentals(symbol,id){
+ const [infoRes,dpsRes]=await Promise.allSettled([
+  api('/Instrument/GetInstrumentInfo/'+id),
+  rawText('https://old.tsetmc.com/tsev2/data/DPSData.aspx?s='+encodeURIComponent(symbol))
+ ]);
+ const info=infoRes.status==='fulfilled'?(infoRes.value.instrumentInfo||{}):{};
+ const eps=safeNum(info.estimatedEPS||info.eps||info.EPS);
+ const dps=dpsRes.status==='fulfilled'?parseDps(dpsRes.value):0;
+ return {eps,dps,epsSource:eps?'TSETMC / اطلاعات ابزار':'ناموجود',dpsSource:dps?'سوابق DPS در TSETMC':'ناموجود',epsError:infoRes.status==='rejected'?infoRes.reason.message:'',dpsError:dpsRes.status==='rejected'?dpsRes.reason.message:''};
+}
+function flowMetrics(x,q){
+ const buyI=safeNum(x.buy_I_Volume),sellI=safeNum(x.sell_I_Volume);
+ const buyN=safeNum(x.buy_N_Volume),sellN=safeNum(x.sell_N_Volume);
+ const buyCount=safeNum(x.buy_CountI),sellCount=safeNum(x.sell_CountI);
+ const price=safeNum(q.pClosing||q.pc||q.pDrCotVal||q.pl);
+ const netI=buyI-sellI,netN=buyN-sellN;
+ const avgBuy=buyCount>0?moneyToman(buyI/buyCount,price):0;
+ const avgSell=sellCount>0?moneyToman(sellI/sellCount,price):0;
+ const netIcash=moneyToman(netI,price),netNcash=moneyToman(netN,price);
+ const totalNet=netIcash+netNcash;
+ const volume=safeNum(q.qTotTran5J||q.qTotTran||q.qTotTran5J);
+ const base=safeNum(q.baseVol);
+ const relative=base>0?volume/base:0;
+ const largeBuyer=avgBuy>=500000000;
+ const concentrated=buyCount>0&&sellCount>0&&avgBuy>avgSell*1.8&&buyCount<sellCount;
+ const instBuy=netNcash>0;
+ return {buyI,sellI,buyN,sellN,buyCount,sellCount,price,netI,netN,avgBuy,avgSell,netIcash,netNcash,totalNet,relative,largeBuyer,concentrated,instBuy};
+}
+async function screenCandidate(row){
  try{
-  const s=await api('/Instrument/GetInstrumentSearch/'+encodeURIComponent(symbol));const arr=pickArray(s,'instrumentSearch');const hit=arr.find(x=>sval(x,['lVal18AFC']).replace(/\s/g,'')===symbol.replace(/\s/g,''))||arr[0];if(!hit)throw new Error('نماد در TSETMC پیدا نشد.');const id=sval(hit,['insCode']);if(!id)throw new Error('شناسه نماد دریافت نشد.');
-  const results=await Promise.allSettled([api('/ClosingPrice/GetClosingPriceInfo/'+id),api('/Instrument/GetInstrumentInfo/'+id),api('/ClientType/GetClientType/'+id+'/1/0'),api('/Codal/GetPreparedDataByInsCode/10/'+id)]);
-  const q=results[0].status==='fulfilled'?(results[0].value.closingPriceInfo||{}):{};const info=results[1].status==='fulfilled'?(results[1].value.instrumentInfo||{}):{};const ct=results[2].status==='fulfilled'?(results[2].value.clientType||{}):{};const codal=results[3].status==='fulfilled'?pickArray(results[3].value,'preparedData'):[];
-  const price=nval(q,['pClosing','pc','pDrCotVal','pl']);const eps=nval(info,['estimatedEPS','eps']);const buy=nval(ct,['buy_I_Volume','buyIVolume']);const sell=nval(ct,['sell_I_Volume','sellIVolume']);const net=buy-sell;const state=sval(q,['cEtavalTitle'])||sval(q.instrumentState,['cEtavalTitle'])||'نامشخص';const recent=codal.slice(0,3).map(c=>sval(c,['title','letterTitle','lTitle','letterName'])).filter(Boolean);
-  box.innerHTML='<b>'+sval(hit,['lVal18AFC'])+' — '+sval(hit,['lVal30'])+'</b><br>قیمت پایانی: '+(price?fa(price)+' ریال':'ناموجود')+'<br>EPS: '+(eps?fa(eps)+' ریال':'تأییدنشده')+'<br>DPS: هنوز از صورت‌جلسه مجمع تأیید نشده<br>خالص حجم خرید حقیقی: '+(buy||sell?fa(net)+' سهم':'ناموجود')+'<br>وضعیت نماد: '+state+'<br><b>نتیجه: تا تأیید DPS سیگنال خرید صادر نمی‌شود.</b><br>• EPS و DPS باید با آخرین گزارش معتبر تطبیق داده شوند.<br>• داده حقیقی/حقوقی به‌تنهایی هویت نهنگ را نشان نمی‌دهد.'+(recent.length?'<br><br><b>آخرین اطلاعیه‌های کدال:</b><br>'+recent.join('<br>'):'')+'<br><span class="small">اطلاعات از TSETMC و فهرست اطلاعیه‌های کدال دریافت شده است.</span>';
- }catch(e){box.textContent='تحلیل آنلاین انجام نشد: '+e.message+'. اتصال اینترنت و محدودیت دسترسی TSETMC را بررسی کن.';}
+  const fundamentals=await getFundamentals(row.symbol,row.id);
+  const f=row.metrics;
+  const fundamentalOK=fundamentals.eps>0&&fundamentals.dps>0;
+  const flowOK=f.totalNet>0&&(f.netIcash>0||f.netNcash>0);
+  const whaleOK=f.largeBuyer||f.concentrated||f.instBuy;
+  const volumeOK=f.relative>=1.15;
+  const signal=fundamentalOK&&flowOK&&whaleOK&&volumeOK;
+  return {...row,fundamentals,signal,fundamentalOK,flowOK,whaleOK,volumeOK};
+ }catch(e){return {...row,fundamentals:{eps:0,dps:0},signal:false,error:e.message};}
 }
+function renderFlow(){
+ const byCode=new Map();
+ for(const x of marketRows){const id=sval(x,['insCode','inscode']);if(id)byCode.set(id,x);}
+ const rows=flowRows.map(x=>{
+  const id=sval(x,['insCode','inscode']);const q=byCode.get(id)||{};
+  const symbol=sval(x,['lVal18AFC','symbol'])||sval(q,['lVal18AFC'])||sval(x.instrument,['lVal18AFC'])||'کد '+id.slice(-5);
+  const metrics=flowMetrics(x,q);
+  return {symbol,id,metrics,q};
+ }).filter(x=>x.id&&x.metrics.totalNet>0&&(x.metrics.netIcash>0||x.metrics.netNcash>0))
+ .sort((a,b)=>b.metrics.totalNet-a.metrics.totalNet).slice(0,12);
+ $('moneyFlowList').innerHTML=rows.length?'<p class="muted">در حال بررسی خودکار EPS و DPS و رتبه‌بندی ورود پول درشت…</p>':'<p class="muted">در این دریافت، ورود خالص پول مثبت و قابل‌رتبه‌بندی پیدا نشد.</p>';
+ window.__bedolatWhales=rows;
+ screenWhaleCandidates(rows);
+}
+async function screenWhaleCandidates(rows){
+ const out=[];
+ for(const row of rows.slice(0,10)){
+  out.push(await screenCandidate(row));
+ }
+ window.__bedolatWhaleResults=out;
+ const sorted=out.sort((a,b)=>(Number(b.signal)-Number(a.signal))||b.metrics.totalNet-a.metrics.totalNet);
+ $('moneyFlowList').innerHTML=sorted.length?sorted.map(x=>{
+  const m=x.metrics, f=x.fundamentals||{};
+  const status=x.signal?'<span class="pill">سیگنال اولیه</span>':'<span class="pill warn">بدون سیگنال</span>';
+  const whale=m.largeBuyer?'میانگین خرید هر کد بزرگ':m.concentrated?'تمرکز خرید بالا':m.instBuy?'خالص خرید حقوقی مثبت':'ورود پول';
+  const reasons=[];
+  if(!x.fundamentalOK)reasons.push('EPS/DPS تأیید مثبت نشده');
+  if(!x.flowOK)reasons.push('ورود خالص پول تأیید نیست');
+  if(!x.whaleOK)reasons.push('نشانه خرید درشت کافی نیست');
+  if(!x.volumeOK)reasons.push('حجم نسبت به مبنا کافی نیست');
+  return '<div class="stock"><div class="row"><span class="symbol">'+x.symbol+'</span>'+status+'</div>'+
+   '<div class="muted">خالص حقیقی: '+fa(Math.round(m.netIcash))+' تومان • خالص حقوقی: '+fa(Math.round(m.netNcash))+' تومان</div>'+
+   '<div class="muted">میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • '+whale+'</div>'+
+   '<div class="muted">حجم نسبت به مبنا: '+m.relative.toFixed(2)+' برابر • EPS: '+(f.eps?fa(f.eps):'نامشخص')+' • DPS: '+(f.dps?fa(f.dps):'نامشخص')+'</div>'+
+   (x.signal?'<div class="muted">شرایط غربالگری بنیادی و ورود پول درشت برقرار است؛ قبل از ورود، نمودار و حد ضرر بررسی شود.</div>':'<div class="muted">'+reasons.join(' • ')+'</div>')+
+   '<button class="btn" onclick="openWhaleSymbol(\''+x.symbol+'\')">جزئیات بررسی</button></div>';
+ }).join(''):'<p class="muted">داده کافی برای رتبه‌بندی به دست نیامد.</p>';
+}
+async function openWhaleSymbol(symbol){
+ $('onlineSymbol').value=symbol;go('analyze');await analyzeOnlineSymbol();
+}
+
+async function analyzeOnlineSymbol(){
+ const symbol=$('onlineSymbol').value.trim();const box=$('onlineSymbolResult');
+ if(!symbol){alert('نام نماد را وارد کن.');return;}
+ box.classList.remove('hidden');box.textContent='در حال دریافت تابلو، EPS و سابقه DPS از منابع بازار…';
+ try{
+  const s=await api('/Instrument/GetInstrumentSearch/'+encodeURIComponent(symbol));
+  const arr=pickArray(s,'instrumentSearch');
+  const norm=v=>String(v||'').replace(/[\u064a]/g,'ی').replace(/[\u0643]/g,'ک').replace(/\s/g,'');
+  const hit=arr.find(x=>norm(x.lVal18AFC)===norm(symbol))||arr[0];
+  if(!hit)throw new Error('نماد در TSETMC پیدا نشد.');
+  const id=sval(hit,['insCode']);if(!id)throw new Error('شناسه نماد دریافت نشد.');
+  const results=await Promise.allSettled([
+   api('/ClosingPrice/GetClosingPriceInfo/'+id),
+   api('/ClientType/GetClientType/'+id+'/1/0'),
+   api('/Instrument/GetInstrumentInfo/'+id),
+   rawText('https://old.tsetmc.com/tsev2/data/DPSData.aspx?s='+encodeURIComponent(sval(hit,['lVal18AFC'])||symbol))
+  ]);
+  const q=results[0].status==='fulfilled'?(results[0].value.closingPriceInfo||{}):{};
+  const ct=results[1].status==='fulfilled'?(results[1].value.clientType||{}):{};
+  const info=results[2].status==='fulfilled'?(results[2].value.instrumentInfo||{}):{};
+  const eps=safeNum(info.estimatedEPS||info.eps||info.EPS);
+  const dps=results[3].status==='fulfilled'?parseDps(results[3].value):0;
+  const m=flowMetrics(ct,q);
+  const fundOK=eps>0&&dps>0;
+  const whaleOK=m.totalNet>0&&(m.largeBuyer||m.concentrated||m.instBuy);
+  const volOK=m.relative>=1.15;
+  const signal=fundOK&&whaleOK&&volOK;
+  const reasons=[];
+  if(eps<=0)reasons.push('EPS مثبت و معتبر دریافت نشد');
+  if(dps<=0)reasons.push('DPS مثبت و معتبر دریافت نشد');
+  if(m.totalNet<=0)reasons.push('ورود خالص پول مثبت نیست');
+  if(!m.largeBuyer&&!m.concentrated&&!m.instBuy)reasons.push('نشانه کافی از خرید درشت/حقوقی دیده نشد');
+  if(!volOK)reasons.push('حجم معاملات حداقل ۱.۱۵ برابر حجم مبنا نیست');
+  const price=m.price?fa(m.price)+' ریال':'ناموجود';
+  const change=safeNum(q.pClosing||q.pc)-safeNum(q.priceYesterday||q.py);
+  const pct=safeNum(q.priceYesterday||q.py)>0?change/safeNum(q.priceYesterday||q.py)*100:0;
+  box.innerHTML='<b>'+sval(hit,['lVal18AFC'])+' — '+sval(hit,['lVal30'])+'</b><br><b>'+ (signal?'سیگنال اولیه مثبت':'فعلاً سیگنال خرید صادر نمی‌شود')+'</b>'+
+   '<br>قیمت پایانی: '+price+' ('+pct.toFixed(2)+'٪)'+
+   '<br>EPS خودکار: '+(eps?fa(eps)+' ریال':'دریافت نشد')+
+   '<br>DPS خودکار: '+(dps?fa(dps)+' ریال':'دریافت نشد')+
+   '<br>خالص خرید حقیقی: '+fa(Math.round(m.netIcash))+' تومان'+
+   '<br>خالص خرید حقوقی: '+fa(Math.round(m.netNcash))+' تومان'+
+   '<br>میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان'+
+   '<br>حجم امروز نسبت به مبنا: '+m.relative.toFixed(2)+' برابر'+
+   '<br><br><b>نتیجه بررسی:</b><br>'+(signal?'• فیلتر بنیادی و نشانه‌های ورود پول درشت برقرار است؛ این سیگنال اولیه است و تضمین سود نیست.':reasons.map(x=>'• '+x).join('<br>'))+
+   '<br><span class="small">EPS از اطلاعات ابزار TSETMC و DPS از سابقه سود نقدی TSETMC خوانده شده است. اگر داده ناقص یا منبع مسدود باشد، برنامه به‌جای حدس زدن، سیگنال را رد می‌کند.</span>';
+ }catch(e){box.textContent='بررسی خودکار انجام نشد: '+e.message+'. تا دریافت داده معتبر، سیگنال خرید صادر نمی‌شود.';}
+}
+
 
 </script></body></html>
