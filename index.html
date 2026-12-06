@@ -83,7 +83,7 @@ function startIntradayWatch(){
   const now=new Date();
   const tehran=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Tehran'}));
   const day=tehran.getDay(),mins=tehran.getHours()*60+tehran.getMinutes();
-  const tradingDay=day>=6||day===3; // شنبه تا چهارشنبه
+  const tradingDay=day===6||(day>=0&&day<=3); // شنبه تا چهارشنبه
   const tradingHours=mins>=9*60&&mins<=12*60+45;
   if(tradingDay&&tradingHours&&!intradayBusy){
    intradayBusy=true;
@@ -213,7 +213,7 @@ function renderFlow(){
 async function screenWhaleCandidates(rows){
  const out=[];let cursor=0,done=0;
  const progress=$('scanProgress');
- if(progress){progress.classList.remove('hidden');progress.textContent='غربالگری '+fa(rows.length)+' نماد دارای ورود پول شروع شد…';}
+ if(progress){progress.classList.remove('hidden');progress.textContent='غربالگری '+fa(Math.min(rows.length,30))+' نماد دارای بیشترین ورود پول شروع شد…';}
  async function worker(){
   while(cursor<rows.length){
    const index=cursor++;
