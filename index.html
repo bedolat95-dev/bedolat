@@ -9,7 +9,7 @@
 </style></head>
 <body><main class="app">
 <header class="hero"><div class="brand">BEDOLAT • SMART MARKET ASSISTANT</div><h1>بی‌دولت</h1><p>دستیار هوشمند تصمیم‌گیری در بورس ایران</p><span class="status" id="liveStatus">اتصال بازار: هنوز بررسی نشده</span></header>
-<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="watch">دیده‌بان</button><button data-tab="live">تحلیل و به‌روزرسانی بازار</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="risk">مدیریت سرمایه</button></nav>
+<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="watch">دیده‌بان</button><button data-tab="live">تحلیل و به‌روزرسانی بازار</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="radar">رادار جامع بازار</button><button data-tab="risk">مدیریت سرمایه</button></nav>
 
 <div class="card" id="globalSearchCard">
  <div class="row"><h2>جست‌وجوی نماد در بورس</h2><span class="pill">جست‌وجوی سریع</span></div>
@@ -61,6 +61,19 @@
 <a href="https://cfi.seo.ir/" target="_blank" rel="noopener">استعلام نهادهای مالی دارای مجوز از سازمان بورس</a></div>
 </section>
 
+
+<section id="radar" class="hidden">
+ <div class="card">
+  <div class="row"><h2>رادار جامع کشف سهم پیش از رشد</h2><span class="pill">بورس ایران</span></div>
+  <p class="muted">اسکن تابلوی TSETMC، ورود خالص پول حقیقی، حجم نسبت به میانگین ۲۰ جلسه، روند تکنیکال و شناسایی گروه دارویی. خروجی فقط نامزد بررسی است؛ EPS و DPS باید با گزارش رسمی کدال تأیید شوند.</p>
+  <div class="actions"><button class="btn primary" id="wideScanBtn" onclick="runWideRadar()">شروع جست‌وجوی گسترده</button><button class="btn" onclick="openBroadResearch()">جست‌وجوی منابع اینترنتی</button></div>
+  <div id="wideRadarStatus" class="result" aria-live="polite">برای شروع، بازار را اسکن کن. زمان دریافت و تعداد داده‌ها ثبت می‌شود.</div>
+ </div>
+ <div class="card"><h2>سه صنعت پیشرو</h2><p class="muted">رتبه‌بندی بر اساس میانگین تغییر قیمت نمادهای هر صنعت در داده زنده؛ فقط وقتی نام صنعت از داده TSETMC قابل استخراج باشد نمایش داده می‌شود.</p><div id="wideIndustryResults" class="result">هنوز اسکن انجام نشده است.</div></div>
+ <div class="card"><h2>سهم‌های کوچک با ورود پول و حجم غیرعادی</h2><p class="muted">معیارها: ورود خالص حقیقی مثبت، حجم امروز حداقل ۱٫۵ برابر میانگین ۲۰ جلسه و روند تکنیکال قابل‌قبول. کوچک‌بودن فقط در صورت دریافت ارزش بازار از منبع داده رتبه‌بندی می‌شود.</p><div id="wideSmallResults" class="result">هنوز اسکن انجام نشده است.</div></div>
+ <div class="card"><h2>رادار مستقل گروه دارویی</h2><p class="muted">دارویی‌ها جدا از صنعت پیشرو بررسی می‌شوند. شرط عبور از فیلتر خرید: EPS مثبت و DPS غیرصفر با سند کدال؛ نبود سند یعنی «تأییدنشده»، نه سیگنال خرید.</p><div id="widePharmaResults" class="result">هنوز اسکن انجام نشده است.</div></div>
+ <div class="card"><h2>جست‌وجوی بیرونی برای راستی‌آزمایی</h2><p class="muted">این پیوندها جست‌وجو را در موتورهای عمومی و منابع عمومی شبکه‌های اجتماعی باز می‌کنند. برنامه در این نسخه نمی‌تواند محتوای خصوصی، ورودنیازمند یا همه سایت‌ها را خودکار بخواند؛ نتیجه بیرونی باید تاریخ‌دار و با کدال/TSETMC تطبیق داده شود.</p><div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=بورس+ایران+ورود+پول+حقیقی+حجم+مشکوک">Google</a><a class="btn" target="_blank" rel="noopener" href="https://www.bing.com/search?q=بورس+ایران+تحلیل+سهام+ورود+پول">Bing</a><a class="btn" target="_blank" rel="noopener" href="https://news.google.com/search?q=بورس%20ایران%20سهام">Google News</a><a class="btn" target="_blank" rel="noopener" href="https://t.me/s/ecoshariff">شریف</a><a class="btn" target="_blank" rel="noopener" href="https://www.codal.ir/">کدال</a><a class="btn" target="_blank" rel="noopener" href="https://www.tsetmc.com/">TSETMC</a></div><div id="wideExternalLinks" class="small muted"></div></div>
+</section>
 <section id="analyze" class="hidden">
 <div class="card"><h2>تحلیل خودکار نماد</h2><p class="muted">نماد را وارد کن تا تاریخچه قیمت، روند تکنیکال و جریان حقیقی/حقوقی بررسی شود. داده بنیادی تا اتصال منبع معتبر صورت‌های مالی، ناموجود نمایش داده می‌شود.</p>
 <div class="field"><label>نماد</label><input id="onlineSymbolAnalyze" placeholder="مثلاً فولاد، وبملت، کاما"></div>
@@ -285,4 +298,78 @@ function chooseSearchResult(index){
 
 
 function filterResearchSources(query){const q=(query||'').trim().toLowerCase();const items=document.querySelectorAll('#researchSourceList .research-source');let shown=0;items.forEach(el=>{const hay=(el.innerText+' '+(el.dataset.search||'')).toLowerCase();const ok=!q||hay.includes(q);el.style.display=ok?'':'none';if(ok)shown++;});const empty=document.getElementById('researchSourceEmpty');if(empty)empty.classList.toggle('hidden',shown>0);}
+
+function openBroadResearch(){
+ const urls=[
+  'https://www.google.com/search?q='+encodeURIComponent('بورس ایران نماد کوچک ورود پول حقیقی حجم غیرعادی'),
+  'https://www.bing.com/search?q='+encodeURIComponent('Iran stock market Tehran exchange small cap unusual volume'),
+  'https://news.google.com/search?q='+encodeURIComponent('بورس ایران ورود پول حقیقی صنعت پیشرو'),
+  'https://t.me/s/ecoshariff',
+  'https://www.codal.ir/'
+ ];
+ urls.forEach((u,i)=>{if(i===0)window.open(u,'_blank','noopener');});
+ $('wideExternalLinks').textContent='جست‌وجوی گوگل باز شد؛ پیوندهای دیگر در همین بخش در دسترس‌اند. مرورگر ممکن است بازشدن چند پنجره را مسدود کند.';
+}
+function radarSectorName(q){
+ const z=q.instrument||{};
+ return sval(z,['lSecVal','lSecVal18','sectorName','lSecVal30'])||sval(q,['lSecVal','sectorName','industryName'])||'';
+}
+function radarMarketCap(q){
+ const z=q.instrument||{};
+ return safeNum(q.marketCap||q.qMarketCap||q.marketValue||z.marketCap||z.qMarketCap||z.marketValue);
+}
+async function runWideRadar(){
+ const btn=$('wideScanBtn');btn.disabled=true;btn.textContent='در حال اسکن…';
+ const status=$('wideRadarStatus');
+ status.textContent='در حال دریافت تازه‌ترین داده تابلو و جریان حقیقی/حقوقی از TSETMC…';
+ try{
+  if(!marketRows.length||!flowRows.length)await refreshMarket();
+  if(!marketRows.length||!flowRows.length)throw new Error('داده زنده TSETMC در دسترس نیست؛ اتصال را بررسی کن.');
+  const marketById=new Map(marketRows.map(q=>[sval(q,['insCode','inscode']),q]).filter(x=>x[0]));
+  const flowById=new Map(flowRows.map(x=>[sval(x,['insCode','inscode']),x]).filter(x=>x[0]));
+  const base=[];
+  for(const [id,q] of marketById){
+   const fl=flowById.get(id);if(!fl)continue;
+   const m=flowMetrics(fl,q);
+   if(m.netIcash<=0)continue;
+   const symbol=sval(q,['lVal18AFC'])||sval(fl,['lVal18AFC','symbol']);
+   if(!symbol)continue;
+   base.push({id,q,fl,m,symbol,sector:radarSectorName(q),cap:radarMarketCap(q)});
+  }
+  base.sort((a,b)=>b.m.netIcash-a.m.netIcash);
+  const chosen=base.slice(0,36);let cursor=0,done=0;const evaluated=new Array(chosen.length);
+  async function worker(){
+   while(cursor<chosen.length){
+    const i=cursor++,r=chosen[i];
+    const [tr,hr]=await Promise.allSettled([getTechnical(r.id),api('/ClientType/GetClientTypeHistory/'+r.id)]);
+    const tech=tr.status==='fulfilled'?tr.value:{available:false,reason:'داده تکنیکال دریافت نشد'};
+    const hist=hr.status==='fulfilled'?pickArray(hr.value,'clientType'):[];
+    const recent=hist.slice(0,5);
+    const positiveDays=recent.filter(d=>safeNum(d.buy_I_Volume)-safeNum(d.sell_I_Volume)>0).length;
+    const volumeOK=tech.available&&tech.volumeRatio>=1.5;
+    const persistence=recent.length>=3&&positiveDays>=2;
+    evaluated[i]={...r,tech,positiveDays,historyDays:recent.length,volumeOK,persistence,
+      preliminary:tech.available&&tech.trendUp&&volumeOK&&persistence&&r.m.netIcash>0};
+    done++;status.textContent='غربالگری '+fa(done)+' از '+fa(chosen.length)+' نماد دارای ورود پول حقیقی…';
+   }
+  }
+  await Promise.all(Array.from({length:Math.min(4,chosen.length)},()=>worker()));
+  const rows=evaluated.filter(Boolean);
+  const sectorMap=new Map();
+  rows.filter(x=>x.sector).forEach(x=>{
+   const a=sectorMap.get(x.sector)||{name:x.sector,count:0,change:0,money:0};
+   a.count++;a.change+=safeNum(x.q.percent)||safeNum(x.q.priceChangePercent);a.money+=x.m.netIcash;sectorMap.set(x.sector,a);
+  });
+  const sectors=[...sectorMap.values()].map(x=>({...x,avg:x.change/x.count})).sort((a,b)=>b.avg-a.avg).slice(0,3);
+  $('wideIndustryResults').innerHTML=sectors.length?sectors.map((s,i)=>'<div class="stock"><b>'+fa(i+1)+'. '+escapeHTML(s.name)+'</b><div class="muted">نمادهای ارزیابی‌شده: '+fa(s.count)+' • میانگین تغییر ثبت‌شده: '+s.avg.toFixed(2)+' • ورود پول حقیقی: '+fa(Math.round(s.money))+' تومان</div></div>').join(''):'نام صنعت در پاسخ فعلی TSETMC قابل استخراج نبود؛ رتبه‌بندی صنعت را حدس نمی‌زنیم.';
+  const caps=rows.map(x=>x.cap).filter(x=>x>0).sort((a,b)=>a-b),smallCut=caps.length?caps[Math.floor((caps.length-1)*.3)]:0;
+  const small=rows.filter(x=>x.preliminary&&smallCut&&x.cap>0&&x.cap<=smallCut).sort((a,b)=>b.m.netIcash-a.m.netIcash).slice(0,10);
+  const renderRows=arr=>arr.length?arr.map(x=>'<div class="stock"><div class="row"><b class="symbol">'+escapeHTML(x.symbol)+'</b><span class="pill">'+(x.preliminary?'نامزد بررسی':'نیازمند بررسی')+'</span></div><div class="muted">ورود حقیقی: '+fa(Math.round(x.m.netIcash))+' تومان • حجم/میانگین ۲۰روزه: '+(x.tech.available?x.tech.volumeRatio.toFixed(2)+' برابر':'ناموجود')+' • روند: '+(x.tech.trendUp?'مثبت':'تأییدنشده')+'</div><div class="muted">ورود پول مثبت: '+fa(x.positiveDays)+' از '+fa(x.historyDays)+' جلسه • EPS/DPS: هنوز با کدال تأیید نشده</div><div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(x.symbol+' بورس EPS DPS تحلیل ورود پول')+'">جست‌وجوی وب</a><a class="btn" target="_blank" rel="noopener" href="https://www.codal.ir/ReportList.aspx?search&Symbol='+encodeURIComponent(x.symbol)+'">گزارش کدال</a><button class="btn" onclick="openWhaleSymbol(\''+escapeHTML(x.symbol)+'\')">تحلیل نماد</button></div></div>').join(''):'نمادی با تمام شروط حجم غیرعادی، روند صعودی، استمرار ورود پول و ارزش بازار کوچک از داده موجود تأیید نشد.';
+  $('wideSmallResults').innerHTML=renderRows(small);
+  const pharma=rows.filter(x=>/دارو|دارویی|مواد و محصولات دارویی|داروسازی/.test(x.sector)).sort((a,b)=>b.m.netIcash-a.m.netIcash);
+  $('widePharmaResults').innerHTML=pharma.length?renderRows(pharma.slice(0,8)):'در داده نمادهای این اسکن، نام صنعت دارویی به‌طور قابل اتکا تشخیص داده نشد. برای جلوگیری از سیگنال ساختگی، نماد دارویی را بدون شناسایی گروه و تأیید EPS مثبت و DPS غیرصفر معرفی نمی‌کنم.';
+  status.textContent='اسکن تمام شد • '+fa(rows.length)+' نماد دارای ورود حقیقی ارزیابی شد • '+fa(small.length)+' نامزد کوچک واجد شروط اولیه • زمان: '+new Date().toLocaleString('fa-IR')+'. EPS/DPS هنوز نیازمند تأیید رسمی کدال است.';
+ }catch(e){status.textContent='اسکن کامل نشد: '+e.message;}
+ finally{btn.disabled=false;btn.textContent='شروع جست‌وجوی گسترده';}
+}
 </script></body></html>
