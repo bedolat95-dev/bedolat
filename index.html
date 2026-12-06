@@ -97,7 +97,7 @@ async function refreshMarket(){
  $('marketMessage').textContent='در حال ارتباط با TSETMC…';
  try{
   const paths=[
-   '/Index/GetIndexB1LastAll/SelectedIndexes/1',
+   '/Index/GetIndexB1LastAll/All/1',
    '/ClientType/GetClientTypeAll',
    '/ClosingPrice/GetMarketWatch?market=0&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&withBestLimits=false&hEven=0&RefID=0'
   ];
@@ -144,7 +144,8 @@ async function getFundamentals(symbol,id){
   rawText('https://old.tsetmc.com/tsev2/data/DPSData.aspx?s='+encodeURIComponent(symbol))
  ]);
  const info=infoRes.status==='fulfilled'?(infoRes.value.instrumentInfo||{}):{};
- const eps=safeNum(info.estimatedEPS||info.eps||info.EPS);
+ const epsBlock=info.eps&&typeof info.eps==='object'?info.eps:{};
+  const eps=safeNum(epsBlock.epsValue??epsBlock.estimatedEPS??info.epsValue??info.estimatedEPS??info.EPS);
  const dps=dpsRes.status==='fulfilled'?parseDps(dpsRes.value):0;
  return {eps,dps,epsSource:eps?'TSETMC / اطلاعات ابزار':'ناموجود',dpsSource:dps?'سوابق DPS در TSETMC':'ناموجود',epsError:infoRes.status==='rejected'?infoRes.reason.message:'',dpsError:dpsRes.status==='rejected'?dpsRes.reason.message:''};
 }
@@ -158,8 +159,8 @@ function flowMetrics(x,q){
  const avgSell=sellCount>0?moneyToman(sellI/sellCount,price):0;
  const netIcash=moneyToman(netI,price),netNcash=moneyToman(netN,price);
  const totalNet=netIcash+netNcash;
- const volume=safeNum(q.qTotTran5J||q.qTotTran||q.qTotTran5J);
- const base=safeNum(q.baseVol);
+ const volume=safeNum(q.qTotTran||q.tvol||q.volume||q.qTotTran5J);
+ const base=safeNum(q.baseVol||q.instrument?.baseVol);
  const relative=base>0?volume/base:0;
  const largeBuyer=avgBuy>=500000000;
  const concentrated=buyCount>0&&sellCount>0&&avgBuy>avgSell*1.8&&buyCount<sellCount;
@@ -269,9 +270,11 @@ async function analyzeOnlineSymbol(){
   const q=results[0].status==='fulfilled'?(results[0].value.closingPriceInfo||{}):{};
   const ct=results[1].status==='fulfilled'?(results[1].value.clientType||{}):{};
   const info=results[2].status==='fulfilled'?(results[2].value.instrumentInfo||{}):{};
-  const eps=safeNum(info.estimatedEPS||info.eps||info.EPS);
+  const epsBlock=info.eps&&typeof info.eps==='object'?info.eps:{};
+  const eps=safeNum(epsBlock.epsValue??epsBlock.estimatedEPS??info.epsValue??info.estimatedEPS??info.EPS);
   const dps=results[3].status==='fulfilled'?parseDps(results[3].value):0;
-  const m=flowMetrics(ct,q);
+  const qForMetrics={...q,baseVol:q.baseVol||info.baseVol||hit.baseVol};
+  const m=flowMetrics(ct,qForMetrics);
   const fundOK=eps>0&&dps>0;
   const whaleOK=m.totalNet>0&&(m.largeBuyer||m.concentrated||m.instBuy);
   const volOK=m.relative>=1.15;
