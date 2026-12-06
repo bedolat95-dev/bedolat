@@ -9,7 +9,7 @@
 </style></head>
 <body><main class="app">
 <header class="hero"><div class="brand">BEDOLAT • SMART MARKET ASSISTANT</div><h1>بی‌دولت</h1><p>دستیار هوشمند تصمیم‌گیری در بورس ایران</p><span class="status" id="liveStatus">اتصال بازار: هنوز بررسی نشده</span></header>
-<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="live">بازار اینترنتی</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="watch">دیده‌بان</button><button data-tab="risk">مدیریت سرمایه</button></nav>
+<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="live">تحلیل بازار</button><button data-tab="watch">دیده‌بان</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="risk">مدیریت سرمایه</button></nav>
 
 <div class="card" id="globalSearchCard">
  <div class="row"><h2>جست‌وجوی نماد در بورس</h2><span class="pill">جست‌وجوی سریع</span></div>
@@ -59,7 +59,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
-async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
+async async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
@@ -192,7 +192,7 @@ async function screenCandidate(row){
   return {...row,fundamentals:fund,signal,fundamentalOK,flowOK,whaleOK,volumeOK,persistenceOK,positiveDays,historyDays:recent.length};
  }catch(e){return {...row,fundamentals:{eps:0,dps:0},signal:false,error:e.message,persistenceOK:false,positiveDays:0,historyDays:0};}
 }
-async function scanWholeMarket(){
+async async function scanWholeMarket(){
  if(!marketRows.length||!flowRows.length){
   $('scanProgress').classList.remove('hidden');$('scanProgress').textContent='ابتدا داده‌های بازار را دریافت می‌کنم…';
   await refreshMarket();
