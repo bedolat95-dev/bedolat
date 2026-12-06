@@ -43,6 +43,23 @@ check('Radar keeps EPS/DPS as an unverified gate, not fabricated data', () => {
 check('Technical volume filter uses 20-session volume ratio', () => {
   if (!html.includes('technical.volumeRatio>=1.15') || !html.includes('tech.volumeRatio>=1.15')) throw new Error('Volume filters are not based on 20-session average');
 });
+
+check('Research directory includes stock websites and Telegram/Instagram sources', () => {
+  const required = [
+    'https://www.tsetmc.com/', 'https://codal.ir/', 'https://nabzebourse.com/',
+    'https://rahavard365.com/', 'https://www.sahamyab.com/',
+    'https://bourseeye.com/stocks', 'https://tindex.app/stocks/',
+    'https://algobaaz.com/', 'https://fundai.ir/', 'https://rasadsahm.ir/',
+    'https://t.me/ecoshariff', 'https://t.me/parsistahlil',
+    'https://t.me/nabzebourse_ir', 'https://t.me/s/tehbours',
+    'https://t.me/s/BazarBourseTehran', 'https://t.me/Rasadsahm_ir',
+    'https://telegram.me/s/boursenews', 'https://instagram.com/rasadsahm',
+    'https://instagram.com/ava.agah', 'https://instagram.com/mofidsecurities'
+  ];
+  const missing = required.filter(url => !html.includes(url));
+  if (missing.length) throw new Error('Missing research sources: ' + missing.join(', '));
+});
+
 for (const c of checks) console.log((c.ok?'PASS ':'FAIL ')+c.name+(c.error?' — '+c.error:''));
 if (checks.some(x=>!x.ok)) process.exit(1);
 console.log('All '+checks.length+' smoke checks passed.');
