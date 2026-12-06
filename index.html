@@ -39,7 +39,7 @@
 <div id="marketMessage" class="result">برای دریافت اطلاعات بازار، دکمه به‌روزرسانی را بزن.</div><div class="muted" id="marketTime">زمان دریافت: —</div>
 </div>
 <div class="card"><h2>جست‌وجو و تحلیل آنلاین نماد</h2><div class="field"><label>نام نماد (مثلاً فولاد، وبملت، کاما)</label><input id="onlineSymbolLive" placeholder="نماد را وارد کن"></div><button class="btn primary" onclick="analyzeOnlineSymbol()">دریافت تحلیل اینترنتی</button><div id="onlineSymbolLiveResult" class="result hidden" aria-live="polite"></div></div>
-<div class="card"><div class="row"><h2>ردیابی ورود پول حقیقی</h2><span class="pill warn">غربالگری، نه شناسایی قطعی نهنگ</span></div><p class="muted">نمادهایی که ورود خالص پول حقیقی دارند. این داده هویت خریدار یا مالک نهایی را مشخص نمی‌کند.</p><div id="moneyFlowList"><p class="muted">ابتدا بازار را به‌روزرسانی کن.</p></div></div>
+<div class="card"><div class="row"><h2>اسکن هوشمند بازار</h2><button class="btn primary" id="scanAllBtn" onclick="scanWholeMarket()">اسکن نمادهای دارای ورود پول</button></div><p class="muted">ابتدا داده‌های تابلو دریافت می‌شود؛ سپس نمادهای دارای ورود پول از نظر EPS، DPS، قدرت خرید، حجم و استمرار جریان پول غربال می‌شوند. اتصال کارگزاری و ثبت سفارش در این نسخه وجود ندارد.</p><div id="scanProgress" class="result hidden" aria-live="polite"></div><div class="row"><h2>ردیابی ورود پول حقیقی و خریدهای درشت</h2><span class="pill warn">غربالگری، نه شناسایی قطعی نهنگ</span></div><p class="muted">نمادهایی که ورود خالص پول حقیقی یا حقوقی دارند. داده عمومی هویت خریدار یا مالک نهایی را مشخص نمی‌کند.</p><div id="moneyFlowList"><p class="muted">ابتدا بازار را به‌روزرسانی کن.</p></div></div>
 </section>
 
 <section id="analyze" class="hidden">
@@ -168,6 +168,16 @@ async function screenCandidate(row){
   return {...row,fundamentals:fund,signal,fundamentalOK,flowOK,whaleOK,volumeOK,persistenceOK,positiveDays,historyDays:recent.length};
  }catch(e){return {...row,fundamentals:{eps:0,dps:0},signal:false,error:e.message,persistenceOK:false,positiveDays:0,historyDays:0};}
 }
+async function scanWholeMarket(){
+ if(!marketRows.length||!flowRows.length){
+  $('scanProgress').classList.remove('hidden');$('scanProgress').textContent='ابتدا داده‌های بازار را دریافت می‌کنم…';
+  await refreshMarket();
+ }
+ if(!marketRows.length||!flowRows.length){
+  $('scanProgress').classList.remove('hidden');$('scanProgress').textContent='داده کافی از بازار دریافت نشد؛ اتصال منبع داده را بررسی کن.';return;
+ }
+ renderFlow();
+}
 function renderFlow(){
  const byCode=new Map();
  for(const x of marketRows){const id=sval(x,['insCode','inscode']);if(id)byCode.set(id,x);}
@@ -177,18 +187,26 @@ function renderFlow(){
   const metrics=flowMetrics(x,q);
   return {symbol,id,metrics,q};
  }).filter(x=>x.id&&x.metrics.totalNet>0&&(x.metrics.netIcash>0||x.metrics.netNcash>0))
- .sort((a,b)=>b.metrics.totalNet-a.metrics.totalNet).slice(0,12);
+ .sort((a,b)=>b.metrics.totalNet-a.metrics.totalNet).slice(0,60);
  $('moneyFlowList').innerHTML=rows.length?'<p class="muted">در حال بررسی خودکار EPS و DPS و رتبه‌بندی ورود پول درشت…</p>':'<p class="muted">در این دریافت، ورود خالص پول مثبت و قابل‌رتبه‌بندی پیدا نشد.</p>';
  window.__bedolatWhales=rows;
  screenWhaleCandidates(rows);
 }
 async function screenWhaleCandidates(rows){
- const out=[];
- for(const row of rows.slice(0,10)){
-  out.push(await screenCandidate(row));
+ const out=[];let cursor=0,done=0;
+ const progress=$('scanProgress');
+ if(progress){progress.classList.remove('hidden');progress.textContent='غربالگری '+fa(rows.length)+' نماد دارای ورود پول شروع شد…';}
+ async function worker(){
+  while(cursor<rows.length){
+   const index=cursor++;
+   out[index]=await screenCandidate(rows[index]);done++;
+   if(progress)progress.textContent='پیشرفت غربالگری: '+fa(done)+' از '+fa(rows.length)+' نماد • سیگنال‌های اولیه: '+fa(out.filter(x=>x&&x.signal).length);
+  }
  }
+ await Promise.all(Array.from({length:Math.min(4,rows.length)},()=>worker()));
  window.__bedolatWhaleResults=out;
  const sorted=out.sort((a,b)=>(Number(b.signal)-Number(a.signal))||b.metrics.totalNet-a.metrics.totalNet);
+ if(progress)progress.textContent='غربالگری تمام شد: '+fa(sorted.length)+' نماد بررسی شد • '+fa(sorted.filter(x=>x.signal).length)+' نماد واجد تمام شروط اولیه بودند. زمان: '+new Date().toLocaleString('fa-IR');
  $('moneyFlowList').innerHTML=sorted.length?sorted.map(x=>{
   const m=x.metrics, f=x.fundamentals||{};
   const status=x.signal?'<span class="pill">سیگنال اولیه</span>':'<span class="pill warn">بدون سیگنال</span>';
