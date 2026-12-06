@@ -173,7 +173,7 @@ function flowMetrics(x,q){
 async function getTechnical(insCode){
  const raw=await api('/ClosingPrice/GetClosingPriceDaily/'+insCode+'/0');
  let rows=pickArray(raw,'closingPriceDaily');if(!rows.length)rows=pickArray(raw,'closingPriceDailyDto');if(!rows.length&&Array.isArray(raw))rows=raw;
- const cs=rows.map(r=>({close:safeNum(r.pClosing||r.pDrCotVal||r.pc),high:safeNum(r.priceMax||r.pMax||r.pDrCotVal||r.pClosing),low:safeNum(r.priceMin||r.pMin||r.pDrCotVal||r.pClosing),volume:safeNum(r.qTotTran5J||r.qTotTran||r.volume)})).filter(x=>x.close>0);
+ const cs=rows.map(r=>({date:safeNum(r.dEven||r.date||r.dateInt),close:safeNum(r.pClosing||r.pDrCotVal||r.pc),high:safeNum(r.priceMax||r.pMax||r.pDrCotVal||r.pClosing),low:safeNum(r.priceMin||r.pMin||r.pDrCotVal||r.pClosing),volume:safeNum(r.qTotTran5J||r.qTotTran||r.volume)})).filter(x=>x.close>0).sort((a,b)=>a.date-b.date);
  if(cs.length<30)return {available:false,reason:'تاریخچه کمتر از ۳۰ جلسه'};
  const closes=cs.map(x=>x.close),last=closes.at(-1),avg=n=>closes.slice(-n).reduce((a,b)=>a+b,0)/n,sma20=avg(20),sma50=cs.length>=50?avg(50):null;
  const dif=closes.slice(1).map((v,i)=>v-closes[i]),g=dif.slice(-14).map(v=>Math.max(v,0)),l=dif.slice(-14).map(v=>Math.max(-v,0)),ag=g.reduce((a,b)=>a+b,0)/14,al=l.reduce((a,b)=>a+b,0)/14,rsi=al===0?100:100-100/(1+ag/al);
@@ -189,7 +189,7 @@ async function screenCandidate(row){
  const technical=tr.status==='fulfilled'?tr.value:{available:false,reason:tr.reason?.message||'خطا'};
  const hist=hr.status==='fulfilled'?pickArray(hr.value,'clientType'):[];
  const recent=hist.slice(0,5),positiveDays=recent.filter(d=>safeNum(d.buy_I_Volume)+safeNum(d.buy_N_Volume)-safeNum(d.sell_I_Volume)-safeNum(d.sell_N_Volume)>0).length;
- const persistenceOK=recent.length>=3&&positiveDays>=2,f=row.metrics,flowOK=f.netIcash>0,whaleOK=f.largeBuyer||f.concentrated,volumeOK=f.relative>=1.15,technicalOK=technical.available&&technical.score>=20&&technical.trendUp;
+ const persistenceOK=recent.length>=3&&positiveDays>=2,f=row.metrics,flowOK=f.netIcash>0,whaleOK=f.largeBuyer||f.concentrated,volumeOK=technical.available&&technical.volumeRatio>=1.15,technicalOK=technical.available&&technical.score>=20&&technical.trendUp;
  return {...row,technical,fundamentalStatus:'داده صورت‌های مالی متصل نیست',candidate:flowOK&&whaleOK&&volumeOK&&persistenceOK&&technicalOK,flowOK,whaleOK,volumeOK,persistenceOK,technicalOK,positiveDays,historyDays:recent.length};
 }
 async function scanWholeMarket(){
@@ -236,7 +236,7 @@ async function screenWhaleCandidates(rows){
  if(!x.technicalOK)why.push('روند تکنیکال/تاریخچه کافی نیست');if(!x.flowOK)why.push('خالص خرید حقیقی مثبت نیست');if(!x.whaleOK)why.push('خرید درشت تأیید نشد');if(!x.volumeOK)why.push('حجم غیرعادی نیست');if(!x.persistenceOK)why.push('ورود پول پایدار نیست');
  return '<div class="stock"><div class="row"><span class="symbol">'+escapeHTML(x.symbol)+'</span>'+status+'</div>'+
  '<div class="muted">خالص حقیقی: '+fa(Math.round(m.netIcash))+' تومان • خالص حقوقی: '+fa(Math.round(m.netNcash))+' تومان</div>'+
- '<div class="muted">میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • حجم/مبنا: '+m.relative.toFixed(2)+' برابر</div>'+
+ '<div class="muted">میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • حجم/میانگین ۲۰روزه: '+(t.available?t.volumeRatio.toFixed(2)+' برابر':'ناموجود')+'</div>'+
  '<div class="muted">تکنیکال: '+(t.available?t.score+'/۳۵':'ناموجود')+' • ورود پول مثبت: '+x.positiveDays+' از '+x.historyDays+' جلسه</div>'+
  (x.candidate?'<div class="muted">نامزد بررسی اولیه است؛ تأیید بنیادی و سیگنال‌های بیرونی هنوز لازم است.</div>':'<div class="muted">'+why.join(' • ')+'</div>')+
  '<button class="btn" onclick="openWhaleSymbol(\\''+escapeHTML(x.symbol)+'\\')">جزئیات بررسی</button></div>';
@@ -258,7 +258,7 @@ async function analyzeOnlineSymbol(){
  const q=rs[0].status==='fulfilled'?(rs[0].value.closingPriceInfo||{}):{},ct=rs[1].status==='fulfilled'?(rs[1].value.clientType||{}):{},info=rs[2].status==='fulfilled'?(rs[2].value.instrumentInfo||{}):{},tech=rs[3].status==='fulfilled'?rs[3].value:{available:false,reason:'خطا'};
  const hist=rs[4].status==='fulfilled'?pickArray(rs[4].value,'clientType'):[],recent=hist.slice(0,5),positiveDays=recent.filter(d=>safeNum(d.buy_I_Volume)+safeNum(d.buy_N_Volume)-safeNum(d.sell_I_Volume)-safeNum(d.sell_N_Volume)>0).length,persistence=recent.length>=3&&positiveDays>=2;
  const m=flowMetrics(ct,{...q,baseVol:q.baseVol||info.baseVol||hit.baseVol}),flowScore=Math.min(30,(m.netIcash>0?10:0)+(m.largeBuyer?8:0)+(m.concentrated?5:0)+(m.relative>=1.15?4:0)+(persistence?3:0));
- const candidate=tech.available&&tech.score>=20&&tech.trendUp&&m.netIcash>0&&(m.largeBuyer||m.concentrated)&&m.relative>=1.15&&persistence;
+ const candidate=tech.available&&tech.score>=20&&tech.trendUp&&m.netIcash>0&&(m.largeBuyer||m.concentrated)&&tech.volumeRatio>=1.15&&persistence;
  const th=tech.available?'<br><br><b>تکنیکال ('+tech.score+'/۳۵)</b><br>روند: '+(tech.trendUp?'مثبت':'تأیید نشده')+' • RSI: '+tech.rsi.toFixed(1)+' • MACD: '+(tech.macd>tech.macdSignal?'مثبت':'منفی')+
  '<br>میانگین ۲۰روزه: '+fa(Math.round(tech.sma20))+' ریال'+(tech.sma50?' • میانگین ۵۰روزه: '+fa(Math.round(tech.sma50))+' ریال':'')+
  '<br>حمایت: '+fa(Math.round(tech.support))+' • مقاومت: '+fa(Math.round(tech.resistance))+' • حجم/میانگین: '+tech.volumeRatio.toFixed(2)+' برابر'+
@@ -266,7 +266,7 @@ async function analyzeOnlineSymbol(){
  :'<br><br>تکنیکال: تاریخچه کافی دریافت نشد ('+escapeHTML(tech.reason||'نامشخص')+').';
  box.innerHTML='<b>'+escapeHTML(sval(hit,['lVal18AFC']))+' — '+escapeHTML(sval(hit,['lVal30']))+'</b><br><b>'+(candidate?'نامزد بررسی اولیه':'شرایط ورود کامل نیست')+'</b>'+th+
  '<br><br><b>ورود پول هوشمند ('+flowScore+'/۳۰)</b><br>خالص حقیقی: '+fa(Math.round(m.netIcash))+' تومان • خالص حقوقی: '+fa(Math.round(m.netNcash))+' تومان'+
- '<br>میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • ورود پول مثبت: '+positiveDays+' از '+recent.length+' جلسه'+
+ '<br>میانگین خرید هر کد حقیقی: '+fa(Math.round(m.avgBuy))+' تومان • حجم/میانگین ۲۰روزه: '+(tech.available?tech.volumeRatio.toFixed(2)+' برابر':'ناموجود')+' • ورود پول مثبت: '+positiveDays+' از '+recent.length+' جلسه'+
  '<br><br><b>بنیادی (۳۵ امتیاز):</b> داده صورت‌های مالی و ارزش‌گذاری هنوز متصل نیست؛ امتیاز عمداً محاسبه نشده است.'+
  '<br><b>سیگنال سایت‌های دیگر:</b> برای تأیید خودکار به API مجاز و داده تاریخ‌دار نیاز است؛ سیگنال بیرونی تأییدشده‌ای در این نسخه ثبت نشده.'+
  '<br><br><b>جمع‌بندی:</b> '+(candidate?'برای بررسی عمیق‌تر مناسب است، نه خرید خودکار.':'شواهد کافی برای نامزد شدن وجود ندارد.')+
@@ -300,15 +300,9 @@ function chooseSearchResult(index){
 function filterResearchSources(query){const q=(query||'').trim().toLowerCase();const items=document.querySelectorAll('#researchSourceList .research-source');let shown=0;items.forEach(el=>{const hay=(el.innerText+' '+(el.dataset.search||'')).toLowerCase();const ok=!q||hay.includes(q);el.style.display=ok?'':'none';if(ok)shown++;});const empty=document.getElementById('researchSourceEmpty');if(empty)empty.classList.toggle('hidden',shown>0);}
 
 function openBroadResearch(){
- const urls=[
-  'https://www.google.com/search?q='+encodeURIComponent('بورس ایران نماد کوچک ورود پول حقیقی حجم غیرعادی'),
-  'https://www.bing.com/search?q='+encodeURIComponent('Iran stock market Tehran exchange small cap unusual volume'),
-  'https://news.google.com/search?q='+encodeURIComponent('بورس ایران ورود پول حقیقی صنعت پیشرو'),
-  'https://t.me/s/ecoshariff',
-  'https://www.codal.ir/'
- ];
- urls.forEach((u,i)=>{if(i===0)window.open(u,'_blank','noopener');});
- $('wideExternalLinks').textContent='جست‌وجوی گوگل باز شد؛ پیوندهای دیگر در همین بخش در دسترس‌اند. مرورگر ممکن است بازشدن چند پنجره را مسدود کند.';
+ const url='https://www.google.com/search?q='+encodeURIComponent('بورس ایران نماد کوچک ورود پول حقیقی حجم غیرعادی EPS DPS صنعت پیشرو');
+ const opened=window.open(url,'_blank','noopener');
+ $('wideExternalLinks').textContent=opened?'جست‌وجوی گوگل باز شد. برای منابع دیگر از پیوندهای همین بخش استفاده کن.':'مرورگر بازشدن پنجره را مسدود کرد؛ از پیوندهای همین بخش استفاده کن.';
 }
 function radarSectorName(q){
  const z=q.instrument||{};
@@ -368,7 +362,7 @@ async function runWideRadar(){
   $('wideSmallResults').innerHTML=renderRows(small);
   const pharma=rows.filter(x=>/دارو|دارویی|مواد و محصولات دارویی|داروسازی/.test(x.sector)).sort((a,b)=>b.m.netIcash-a.m.netIcash);
   $('widePharmaResults').innerHTML=pharma.length?renderRows(pharma.slice(0,8)):'در داده نمادهای این اسکن، نام صنعت دارویی به‌طور قابل اتکا تشخیص داده نشد. برای جلوگیری از سیگنال ساختگی، نماد دارویی را بدون شناسایی گروه و تأیید EPS مثبت و DPS غیرصفر معرفی نمی‌کنم.';
-  status.textContent='اسکن تمام شد • '+fa(rows.length)+' نماد دارای ورود حقیقی ارزیابی شد • '+fa(small.length)+' نامزد کوچک واجد شروط اولیه • زمان: '+new Date().toLocaleString('fa-IR')+'. EPS/DPS هنوز نیازمند تأیید رسمی کدال است.';
+  status.textContent='اسکن تمام شد • '+fa(rows.length)+' نماد از میان ۳۶ نماد دارای بیشترین ورود حقیقی ارزیابی شد؛ این اسکن کل بازار نیست. '+fa(small.length)+' نامزد کوچکِ نسبی در همین فهرست یافت شد. رتبه صنعت فقط با داده قابل‌استخراج نمایش داده می‌شود. EPS/DPS هنوز نیازمند تأیید رسمی کدال است. زمان: '+new Date().toLocaleString('fa-IR');
  }catch(e){status.textContent='اسکن کامل نشد: '+e.message;}
  finally{btn.disabled=false;btn.textContent='شروع جست‌وجوی گسترده';}
 }
