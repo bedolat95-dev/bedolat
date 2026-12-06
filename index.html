@@ -77,7 +77,7 @@
 <section id="analyze" class="hidden">
 <div class="card"><h2>تحلیل خودکار نماد</h2><p class="muted">نماد را وارد کن تا تاریخچه قیمت، روند تکنیکال و جریان حقیقی/حقوقی بررسی شود. داده بنیادی تا اتصال منبع معتبر صورت‌های مالی، ناموجود نمایش داده می‌شود.</p>
 <div class="field"><label>نماد</label><input id="onlineSymbolAnalyze" placeholder="مثلاً فولاد، وبملت، کاما"></div>
-<div class="actions"><button class="btn primary" onclick="analyzeOnlineSymbol()">بررسی خودکار و صدور سیگنال</button><button class="btn" onclick="go('live');refreshMarket()">بازگشت به دیده‌بان پول درشت</button></div>
+<div class="actions"><button class="btn primary" onclick="analyzeOnlineSymbol()">بررسی خودکار و صدور سیگنال</button><button class="btn" onclick="saveAnalyzedSymbol()">ذخیره در دیده‌بان</button><button class="btn" onclick="go('live');refreshMarket()">بازگشت به دیده‌بان پول درشت</button></div>
 <div id="onlineSymbolAnalyzeResult" class="result hidden" aria-live="polite"></div></div>
 </section>
 <section id="watch" class="hidden"><div class="card"><div class="row"><h2>دیده‌بان من</h2><button class="btn" onclick="go('analyze')">+ افزودن نماد</button></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
@@ -255,7 +255,7 @@ async function analyzeOnlineSymbol(){
  const sr=await api('/Instrument/GetInstrumentSearch/'+encodeURIComponent(symbol)),arr=pickArray(sr,'instrumentSearch'),norm=v=>String(v||'').replace(/[\\u064a]/g,'ی').replace(/[\\u0643]/g,'ک').replace(/\\s/g,'');
  const hit=arr.find(x=>norm(x.lVal18AFC)===norm(symbol))||arr[0];if(!hit)throw Error('نماد پیدا نشد');const id=sval(hit,['insCode']);if(!id)throw Error('شناسه نماد دریافت نشد');
  const rs=await Promise.allSettled([api('/ClosingPrice/GetClosingPriceInfo/'+id),api('/ClientType/GetClientType/'+id+'/1/0'),api('/Instrument/GetInstrumentInfo/'+id),getTechnical(id),api('/ClientType/GetClientTypeHistory/'+id)]);
- const q=rs[0].status==='fulfilled'?(rs[0].value.closingPriceInfo||{}):{},ct=rs[1].status==='fulfilled'?(rs[1].value.clientType||{}):{},info=rs[2].status==='fulfilled'?(rs[2].value.instrumentInfo||{}):{},tech=rs[3].status==='fulfilled'?rs[3].value:{available:false,reason:'خطا'};
+ const q=rs[0].status==='fulfilled'?(rs[0].value.closingPriceInfo||{}):{},ct=rs[1].status==='fulfilled'?(rs[1].value.clientType||{}):{},info=rs[2].status==='fulfilled'?(rs[2].value.instrumentInfo||{}):{},tech=rs[3].status==='fulfilled'?rs[3].value:{available:false,reason:'خطا'};window.__bedolatCurrentAnalysis={symbol:sval(hit,['lVal18AFC']),price:safeNum(q.pClosing||q.pDrCotVal||q.pc)};
  const hist=rs[4].status==='fulfilled'?pickArray(rs[4].value,'clientType'):[],recent=hist.slice(0,5),positiveDays=recent.filter(d=>safeNum(d.buy_I_Volume)+safeNum(d.buy_N_Volume)-safeNum(d.sell_I_Volume)-safeNum(d.sell_N_Volume)>0).length,persistence=recent.length>=3&&positiveDays>=2;
  const m=flowMetrics(ct,{...q,baseVol:q.baseVol||info.baseVol||hit.baseVol}),flowScore=Math.min(30,(m.netIcash>0?10:0)+(m.largeBuyer?8:0)+(m.concentrated?5:0)+(m.relative>=1.15?4:0)+(persistence?3:0));
  const candidate=tech.available&&tech.score>=20&&tech.trendUp&&m.netIcash>0&&(m.largeBuyer||m.concentrated)&&tech.volumeRatio>=1.15&&persistence;
@@ -274,6 +274,7 @@ async function analyzeOnlineSymbol(){
  }catch(e){box.textContent='تحلیل کامل نشد: '+e.message+'. تا دریافت داده معتبر سیگنال صادر نمی‌شود.';}
 }
 
+function saveAnalyzedSymbol(){const x=window.__bedolatCurrentAnalysis;if(!x||!x.symbol){alert('ابتدا تحلیل نماد را با موفقیت دریافت کن.');return;}if(saved.some(s=>s.symbol===x.symbol)){alert('این نماد قبلاً ذخیره شده است.');return;}saved.push({symbol:x.symbol,price:x.price,verdict:'ذخیره‌شده'});localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();alert('نماد به دیده‌بان اضافه شد.');}
 function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function searchMarketSymbols(){
  const input=$('globalSearchInput'), box=$('globalSearchResults');
