@@ -215,13 +215,13 @@ async function screenWhaleCandidates(rows){
  const progress=$('scanProgress');
  if(progress){progress.classList.remove('hidden');progress.textContent='غربالگری '+fa(Math.min(rows.length,30))+' نماد دارای بیشترین ورود پول شروع شد…';}
  async function worker(){
-  while(cursor<rows.length){
+  while(cursor<Math.min(rows.length,30)){
    const index=cursor++;
    out[index]=await screenCandidate(rows[index]);done++;
-   if(progress)progress.textContent='پیشرفت غربالگری: '+fa(done)+' از '+fa(rows.length)+' نماد • سیگنال‌های اولیه: '+fa(out.filter(x=>x&&x.signal).length);
+   if(progress)progress.textContent='پیشرفت غربالگری: '+fa(done)+' از '+fa(Math.min(rows.length,30))+' نماد • سیگنال‌های اولیه: '+fa(out.filter(x=>x&&x.signal).length);
   }
  }
- await Promise.all(Array.from({length:Math.min(4,rows.length)},()=>worker()));
+ await Promise.all(Array.from({length:Math.min(4,Math.min(rows.length,30))},()=>worker()));
  window.__bedolatWhaleResults=out;
  const sorted=out.sort((a,b)=>(Number(b.signal)-Number(a.signal))||b.metrics.totalNet-a.metrics.totalNet);
  if(progress)progress.textContent='غربالگری تمام شد: '+fa(sorted.length)+' نماد بررسی شد • '+fa(sorted.filter(x=>x.signal).length)+' نماد واجد تمام شروط اولیه بودند. زمان: '+new Date().toLocaleString('fa-IR');
