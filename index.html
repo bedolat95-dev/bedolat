@@ -20,6 +20,10 @@
  <div id="globalSearchResults" class="result hidden" aria-live="polite"></div>
 </div>
 <section id="home">
+<div class="card" style="border:2px solid #146b4b;background:linear-gradient(110deg,#f0f8f2,#ffffff)">
+ <div class="row"><div><h2 style="margin-bottom:6px">شناسایی ورود پول درشت و نهنگ‌ها</h2><p class="muted" style="margin:0">بررسی آنلاین بازار، جریان پول حقیقی و حقوقی، حجم غیرعادی و فیلتر EPS و DPS</p></div><span class="pill">ابزار اصلی</span></div>
+ <button class="btn primary" style="width:100%;margin-top:14px;padding:14px" onclick="startWhaleScan()">شروع بررسی بازار و شناسایی نهنگ‌ها</button>
+</div>
 <div class="grid">
 <div class="card"><div class="muted">وضعیت اتصال بازار</div><div class="metric" id="homeConnection" style="font-size:19px;margin:8px 0">در انتظار اتصال</div><span class="pill warn" id="homeConnectionDetail">برای دریافت اطلاعات، بازار اینترنتی را باز کن.</span></div>
 <div class="card"><div class="muted">نمادهای دیده‌بان</div><div class="metric" id="watchCount">۰</div><span class="muted">ذخیره‌شده روی همین دستگاه</span></div>
@@ -55,6 +59,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
+async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
