@@ -64,7 +64,7 @@
       const rows = (window.__bedolatWhales || []).slice(0, 60);
       if (rows.length) {
         const state = await enrichRows(rows);
-        if (typeof originalRenderFlow === 'function') originalRenderFlow();
+        if (typeof window.renderFlow === 'function') window.renderFlow();
         const panel = document.getElementById('bedolatMarketCapStatus');
         const target = document.getElementById('bedolatHealthPanel') || document.getElementById('marketMessage');
         const node = panel || document.createElement('div');
@@ -79,9 +79,10 @@
   }
   if (typeof originalWideRadar === 'function') {
     window.runWideRadar = async function(...args) {
-      const rows = (window.marketRows || []).map(q => ({
-        id: String(q.insCode || q.inscode || ''),
-        q
+      const rows = (window.__bedolatWhales || []).slice(0, 60).map(row => ({
+        id: String(row.id || ''),
+        q: row.q,
+        m: row.metrics
       })).filter(x => x.id);
       if (rows.length) {
         const state = await enrichRows(rows);
