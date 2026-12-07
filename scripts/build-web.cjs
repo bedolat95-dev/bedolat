@@ -17,19 +17,19 @@ let html = fs.readFileSync(sourceHtml, 'utf8');
 
 // Remove previous copies so repeated builds never duplicate script tags.
 html = html
-  .replace(/<script\\s+src=["']bedolat-pro\\.js["']\\s*><\\/script>/gi, '')
-  .replace(/<script\\s+src=["']bedolat-enrichment\\.js["']\\s*><\\/script>/gi, '');
+  .replaceAll('<script src="bedolat-pro.js"></script>', '')
+  .replaceAll('<script src="bedolat-enrichment.js"></script>', '');
 
 const injected = [
   '<script src="bedolat-pro.js"></script>',
   '<script src="bedolat-enrichment.js"></script>'
 ].join('');
 
-if (!/<\\/body>/i.test(html)) {
+if (!/<\/body>/i.test(html)) {
   throw new Error('تگ پایانی body در index.html پیدا نشد.');
 }
 
-html = html.replace(/<\\/body>/i, injected + '</body>');
+html = html.replace(/<\/body>/i, injected + '</body>');
 fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
 
 for (const name of ['bedolat-pro.js', 'bedolat-enrichment.js']) {
@@ -40,7 +40,8 @@ for (const name of ['bedolat-pro.js', 'bedolat-enrichment.js']) {
 
 const built = fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
 for (const name of ['bedolat-pro.js', 'bedolat-enrichment.js']) {
-  const count = (built.match(new RegExp('<script\\\\s+src=["\\\\']' + name + '["\\\\']', 'g')) || []).length;
+  const tag = '<script src="' + name + '"></script>';
+  const count = built.split(tag).length - 1;
   if (count !== 1) throw new Error('تزریق اسکریپت ' + name + ' ناموفق بود؛ تعداد=' + count);
 }
 
