@@ -30,11 +30,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run project checks
-        run: npm test
-
       - name: Build web assets
         run: npm run build:web
+
+      - name: Run project checks
+        run: npm test
 
       - name: Generate native Android project
         run: npx cap add android
