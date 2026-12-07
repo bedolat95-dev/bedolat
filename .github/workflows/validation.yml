@@ -1,0 +1,26 @@
+name: Bedolat validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run smoke tests
+        run: npm test
+      - name: Build web bundle
+        run: npm run build:web
+      - name: Verify bundled scripts
+        run: |
+          test -f www/index.html
+          test -f www/bedolat-pro.js
+          test -f www/bedolat-enrichment.js
+          grep -q 'bedolat-pro.js' www/index.html
+          grep -q 'bedolat-enrichment.js' www/index.html
