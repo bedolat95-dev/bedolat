@@ -1,10 +1,11 @@
 {
   "name": "bedolat-android",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Bedolat Iranian stock market assistant",
   "scripts": {
-    "build:web": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').copyFileSync('index.html','www/index.html')\""
+    "build:web": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});let h=fs.readFileSync('index.html','utf8');h=h.replace('</body>','<script src=\\\"bedolat-pro.js\\\"></script></body>');fs.writeFileSync('www/index.html',h);fs.copyFileSync('bedolat-pro.js','www/bedolat-pro.js');\"",
+    "test": "node scripts/smoke-test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
