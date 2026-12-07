@@ -43,8 +43,8 @@ jobs:
           import re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, code_count = re.subn(r"\\bversionCode\\s+1\\b", "versionCode 2", s, count=1)
-          s, name_count = re.subn(r"""\\bversionName\\s+['"]1\\.0['"]""", "versionName '0.3.3'", s, count=1)
+          s, code_count = re.subn(r"\bversionCode\s+1\b", "versionCode 2", s, count=1)
+          s, name_count = re.subn(r"""\bversionName\s+['"]1\.0['"]""", "versionName '0.3.3'", s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Unexpected Capacitor Gradle version fields; refusing to build an unverified version.")
           p.write_text(s)
