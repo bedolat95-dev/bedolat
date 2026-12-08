@@ -110,13 +110,13 @@
 <div class="actions"><button class="btn primary" onclick="analyzeOnlineSymbol()">بررسی خودکار و صدور سیگنال</button><button class="btn" onclick="saveAnalyzedSymbol()">ذخیره در دیده‌بان</button><button class="btn" onclick="go('live');refreshMarket()">بازگشت به دیده‌بان پول درشت</button></div>
 <div id="onlineSymbolAnalyzeResult" class="result hidden" aria-live="polite"></div></div>
 </section>
-<section id="watch" class="hidden"><div class="card"><div class="row"><h2>نمادهای پیشنهادی بازار</h2><button class="btn primary" onclick="refreshMarket()">به‌روزرسانی بازار</button></div><p class="muted">پیشنهادها از داده‌های دریافتی تابلو و جریان حقیقی TSETMC مرتب می‌شوند؛ این فهرست سیگنال قطعی خرید نیست.</p><div id="watchSuggestions"><p class="muted">در انتظار دریافت داده بازار…</p></div></div><div class="card"><div class="row"><h2>دیدبان شخصی من</h2><button class="btn" onclick="go('analyze')">+ افزودن نماد</button></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
+<section id="watch" class="hidden"><div class="card"><div class="row"><h2>نمادهای پیشنهادی بازار</h2><button class="btn primary" onclick="refreshMarket()">به‌روزرسانی بازار</button></div><p class="muted">پیشنهادها از داده‌های دریافتی تابلو و جریان حقیقی TSETMC مرتب می‌شوند؛ این فهرست سیگنال قطعی خرید نیست.</p><div id="watchSuggestions"><p class="muted">در انتظار دریافت داده بازار…</p></div></div><div class="card"><div class="row"><h2>دیدبان شخصی من</h2><button class="btn" onclick="go('analyze')">رفتن به تحلیل نماد</button></div><p class="muted">نماد دلخواه را مستقیم وارد کن یا از نتایج جست‌وجو به دیدبان اضافه کن؛ این فهرست مستقل از صفحه تحلیل ذخیره می‌شود.</p><div class="actions"><input id="watchAddInput" placeholder="نماد دلخواه؛ مثلاً فولاد" style="flex:1;min-width:150px;padding:12px;border:1px solid #dce5de;border-radius:11px"><button class="btn primary" onclick="addWatchFromInput()">افزودن به دیدبان</button></div><div id="watchAddMessage" class="muted" aria-live="polite"></div><div id="watchList"><p class="muted">هنوز نمادی ذخیره نشده است.</p></div></div></section>
 <section id="risk" class="hidden"><div class="card"><h2>محاسبه حجم خرید و حد ضرر</h2><p class="muted">این بخش اختیاری و جدا از تحلیل خودکار است؛ برای تحلیل نماد نیازی به واردکردن سرمایه، قیمت ورود یا حد ضرر نیست.</p>
 <div class="formgrid"><div class="field"><label>سرمایه (تومان)</label><input id="capital" type="number" value="50000000"></div><div class="field"><label>ریسک مجاز کل سرمایه (%)</label><input id="riskPct" type="number" value="2" step=".1"></div><div class="field"><label>قیمت ورود (ریال)</label><input id="entry" type="number"></div><div class="field"><label>حد ضرر (ریال)</label><input id="stop" type="number"></div></div><button class="btn primary" onclick="calcRisk()">محاسبه تعداد سهم</button><div id="riskResult" class="result hidden"></div></div></section>
 <footer class="foot">مهم: این نسخه آزمایشی داده‌های عمومی TSETMC را می‌خواند؛ سفارش ثبت نمی‌کند و به کارگزاری متصل نیست. دسترسی منبع ممکن است بر اساس موقعیت شبکه محدود شود. تحلیل تکنیکال و جریان پول بر اساس داده‌های TSETMC است. اتصال بنیادی و دریافت خودکار سیگنال سایت‌های بیرونی در این نسخه هنوز نیازمند API معتبر است؛ برنامه داده یا سیگنال ساختگی تولید نمی‌کند. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
+const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');let marketRefreshPromise=null;
 async function startWhaleScan(){go('live');if(!marketRows.length||!flowRows.length)await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
@@ -180,7 +180,6 @@ async function refreshMarketImpl(){
  finally{if(b){b.disabled=false;b.textContent='به‌روزرسانی';}}
 }
 
-let marketRefreshPromise=null;
 function refreshMarket(){if(marketRefreshPromise)return marketRefreshPromise;marketRefreshPromise=refreshMarketImpl().finally(()=>{marketRefreshPromise=null;});return marketRefreshPromise;}
 function moneyToman(shares,price){return shares*price/10;}
 function safeNum(v){if(v===null||v===undefined)return 0;let s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g,'').trim();let n=Number(s);return Number.isFinite(n)?n:0;}
@@ -243,6 +242,19 @@ function renderWatchSuggestions(){
   const exists=saved.some(z=>z.symbol===x.symbol);
   return '<div class="watch-line"><b class="symbol">'+escapeHTML(x.symbol)+'</b><span>'+fa(price)+'</span><span>'+(pct===null?'—':pct.toFixed(2)+'%')+'</span><span>'+fa(Math.round(x.metrics?.netIcash||0))+'</span><span class="pill">'+(x.metrics?.netIcash>0?'ورود پول حقیقی':'بررسی جریان پول')+'</span><span>'+(exists?'<span class="pill">در دیدبان</span>':'<button class="btn primary" onclick="addWatchSymbol(\''+escapeHTML(x.symbol)+'\')">+ زیرنظر بگیر</button>')+'</span></div>';
  }).join('')+'</div></div>';
+}
+function addWatchFromInput(){
+ const input=$('watchAddInput'),msg=$('watchAddMessage'),symbol=(input.value||'').trim();
+ if(!symbol){msg.textContent='ابتدا نماد را وارد کن.';return;}
+ const before=saved.length;addWatchSymbol(symbol);
+ msg.textContent=saved.length>before?'نماد '+symbol+' به دیدبان اضافه شد.':'این نماد قبلاً در دیدبان وجود دارد.';
+ input.value='';
+}
+function addSearchResultToWatch(index){
+ const x=(window.__bedolatSearchResults||[])[index];if(!x)return;
+ const symbol=x.lVal18AFC||'';if(!symbol)return;
+ const before=saved.length;addWatchSymbol(symbol);
+ const msg=$('watchAddMessage');if(msg)msg.textContent=saved.length>before?'نماد '+symbol+' به دیدبان اضافه شد.':'نماد '+symbol+' از قبل در دیدبان بود.';
 }
 function addWatchSymbol(symbol){
  const row=(window.__bedolatWhales||[]).find(x=>x.symbol===symbol);
@@ -351,7 +363,7 @@ async function searchMarketSymbols(){
   const exact=arr.filter(x=>norm(x.lVal18AFC)===norm(q));
   const ordered=[...exact,...arr.filter(x=>!exact.includes(x))].slice(0,12);
   if(!ordered.length){box.textContent='نمادی با این عبارت پیدا نشد. املای نماد را بررسی کن.';return;}
-  box.innerHTML='<b>نتایج جست‌وجو</b>'+ordered.map((x,i)=>'<div class="stock"><div class="row"><div><b>'+escapeHTML(x.lVal18AFC||'نماد')+'</b><div class="muted">'+escapeHTML(x.lVal30||x.lVal18AFC||'')+'</div></div><button class="btn primary" onclick="chooseSearchResult('+i+')">تحلیل نماد</button></div></div>').join('');
+  box.innerHTML='<b>نتایج جست‌وجو</b>'+ordered.map((x,i)=>'<div class="stock"><div class="row"><div><b>'+escapeHTML(x.lVal18AFC||'نماد')+'</b><div class="muted">'+escapeHTML(x.lVal30||x.lVal18AFC||'')+'</div></div><div class="actions"><button class="btn primary" onclick="chooseSearchResult('+i+')">تحلیل نماد</button><button class="btn" onclick="addSearchResultToWatch('+i+')">افزودن به دیدبان</button></div></div></div>').join('');
   window.__bedolatSearchResults=ordered;
  }catch(e){box.textContent='جست‌وجوی آنلاین انجام نشد: '+e.message+'. اتصال اینترنت یا دسترسی به TSETMC را بررسی کن.';}
 }
