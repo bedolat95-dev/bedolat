@@ -9,8 +9,8 @@ const required = [
 for (const item of required) {
   if (!js.includes(item)) throw new Error('Missing reliability feature: ' + item);
 }
-const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-if (!pkg.scripts['build:web'].includes('bedolat-pro.js')) {
+const buildScript = fs.readFileSync('scripts/build-web.cjs', 'utf8');
+if (!buildScript.includes('bedolat-pro.js')) {
   throw new Error('Web build does not bundle the reliability layer');
 }
 console.log('PASS Pro reliability layer parses');
