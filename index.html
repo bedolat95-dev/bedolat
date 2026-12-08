@@ -117,7 +117,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');
-async function startWhaleScan(){go('live');await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
+async function startWhaleScan(){go('live');if(!marketRows.length||!flowRows.length)await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function fa(n){return Number(n).toLocaleString('fa-IR');}
@@ -155,7 +155,7 @@ function startIntradayWatch(){
  },90000);
 }
 startIntradayWatch();
-async function refreshMarket(){
+async function refreshMarketImpl(){
  const b=$('refreshBtn');if(b){b.disabled=true;b.textContent='در حال دریافت…';}
  $('marketMessage').textContent='در حال ارتباط با TSETMC…';
  try{
@@ -180,6 +180,8 @@ async function refreshMarket(){
  finally{if(b){b.disabled=false;b.textContent='به‌روزرسانی';}}
 }
 
+let marketRefreshPromise=null;
+function refreshMarket(){if(marketRefreshPromise)return marketRefreshPromise;marketRefreshPromise=refreshMarketImpl().finally(()=>{marketRefreshPromise=null;});return marketRefreshPromise;}
 function moneyToman(shares,price){return shares*price/10;}
 function safeNum(v){if(v===null||v===undefined)return 0;let s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬,]/g,'').trim();let n=Number(s);return Number.isFinite(n)?n:0;}
 function flowMetrics(x,q){
@@ -230,7 +232,7 @@ async function scanWholeMarket(){
  if(!marketRows.length||!flowRows.length){
   $('scanProgress').classList.remove('hidden');$('scanProgress').textContent='داده کافی از بازار دریافت نشد؛ اتصال منبع داده را بررسی کن.';return;
  }
- renderFlow();
+ if(whaleScreenPromise){$('scanProgress').classList.remove('hidden');$('scanProgress').textContent='غربالگری جریان پول در حال انجام است؛ از ارسال درخواست تکراری جلوگیری شد.';}
 }
 function renderWatchSuggestions(){
  const box=$('watchSuggestions');if(!box)return;
@@ -276,18 +278,18 @@ function renderFlow(){
  renderWatchSuggestions();updateSavedWatchPrices();
  screenWhaleCandidates(rows);
 }
-async function screenWhaleCandidates(rows){
+async function screenWhaleCandidatesImpl(rows){
  const out=[];let cursor=0,done=0;
  const progress=$('scanProgress');
  if(progress){progress.classList.remove('hidden');progress.textContent='غربالگری '+fa(Math.min(rows.length,30))+' نماد دارای بیشترین ورود پول شروع شد…';}
  async function worker(){
-  while(cursor<Math.min(rows.length,30)){
+  while(cursor<Math.min(rows.length,15)){
    const index=cursor++;
    out[index]=await screenCandidate(rows[index]);done++;
    if(progress)progress.textContent='پیشرفت غربالگری: '+fa(done)+' از '+fa(Math.min(rows.length,30))+' نماد • سیگنال‌های اولیه: '+fa(out.filter(x=>x&&x.candidate).length);
   }
  }
- await Promise.all(Array.from({length:Math.min(4,Math.min(rows.length,30))},()=>worker()));
+ await Promise.all(Array.from({length:Math.min(2,Math.min(rows.length,15))},()=>worker()));
  window.__bedolatWhaleResults=out;
  const sorted=out.sort((a,b)=>(Number(b.candidate)-Number(a.candidate))||((b.technical?.score||0)-(a.technical?.score||0))||b.metrics.totalNet-a.metrics.totalNet);
  if(progress)progress.textContent='غربالگری تمام شد: '+fa(sorted.length)+' نماد بررسی شد • '+fa(sorted.filter(x=>x.candidate).length)+' نامزد بررسی تکنیکال و پول هوشمند پیدا شد؛ بنیادی هنوز تأیید نشده است. زمان: '+new Date().toLocaleString('fa-IR');
@@ -302,6 +304,8 @@ async function screenWhaleCandidates(rows){
  '<button class="btn" onclick="openWhaleSymbol(\''+escapeHTML(x.symbol)+'\')">جزئیات بررسی</button></div>';
 }).join(''):'<p class="muted">داده کافی برای رتبه‌بندی به دست نیامد.</p>';
 }
+let whaleScreenPromise=null;
+function screenWhaleCandidates(rows){if(whaleScreenPromise)return whaleScreenPromise;whaleScreenPromise=screenWhaleCandidatesImpl(rows).finally(()=>{whaleScreenPromise=null;});return whaleScreenPromise;}
 function activeSymbolInput(){return document.querySelector('#analyze:not(.hidden)')?$('onlineSymbolAnalyze'):$('onlineSymbolLive');}
 function activeSymbolResult(){return document.querySelector('#analyze:not(.hidden)')?$('onlineSymbolAnalyzeResult'):$('onlineSymbolLiveResult');}
 async function openWhaleSymbol(symbol){
