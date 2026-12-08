@@ -78,9 +78,26 @@ jobs:
               }
           }
           EOF
-      - name: Build debug APK
+      - name: Build debug APK (retry transient Maven rate limits)
         working-directory: android
-        run: bash ./gradlew assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3 4 5; do
+            echo "Gradle build attempt $attempt/5"
+            bash ./gradlew assembleDebug --no-daemon --stacktrace
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              delay=$((attempt * 20))
+              echo "Gradle failed with exit code $result; retrying in ${delay}s (handles temporary Maven 429/rate-limit responses)."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle build failed after 5 attempts."
+          exit "$result"
       - name: Verify APK signature and package metadata
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
