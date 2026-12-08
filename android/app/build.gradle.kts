@@ -9,15 +9,14 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        // Separate package keeps the previous installed app untouched during testing.
+        // Keep the rebuilt app separate from the legacy installation.
         applicationId = "com.bedolat.app.rebuild"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-alpha1"
+        versionCode = 2
+        versionName = "1.0.0"
     }
 
-    // Keep Java and Kotlin bytecode targets aligned; do not enable shrinking/minification.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -25,8 +24,33 @@ android {
 
     buildFeatures { compose = true }
 
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("BEDOLAT_KEYSTORE_PATH")
+            val storePass = System.getenv("BEDOLAT_STORE_PASSWORD")
+            val keyAliasValue = System.getenv("BEDOLAT_KEY_ALIAS")
+            val keyPass = System.getenv("BEDOLAT_KEY_PASSWORD")
+            if (!storePath.isNullOrBlank() &&
+                !storePass.isNullOrBlank() &&
+                !keyAliasValue.isNullOrBlank() &&
+                !keyPass.isNullOrBlank()
+            ) {
+                storeFile = file(storePath)
+                storePassword = storePass
+                keyAlias = keyAliasValue
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
+        getByName("release") {
+            // Release workflow supplies the persistent private keystore via GitHub Secrets.
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
         }
@@ -34,9 +58,7 @@ android {
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {
