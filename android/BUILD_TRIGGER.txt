@@ -1,0 +1,1 @@
+Trigger cloud Android APK build for BEDOLAT branch android-rebuild.
