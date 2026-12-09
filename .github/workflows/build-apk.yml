@@ -51,7 +51,34 @@ jobs:
               raise SystemExit("Unexpected Capacitor Gradle version fields; refusing to build an unverified version.")
           p.write_text(s)
           PY
-      - name: Apply Bedolat launcher icon
+      - name: Create private release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          STORE_PASS="$(openssl rand -hex 18)"
+          echo "BOURSE_SIGNING_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          keytool -genkeypair -v -keystore bourse-behzad-release.jks -storepass "$STORE_PASS" -keypass "$STORE_PASS" -alias bourse-behzad -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Bourse Behzad, OU=Android, O=Bourse Behzad, C=IR" -noprompt
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("../../bourse-behzad-release.jks")
+                      storePassword System.getenv("BOURSE_SIGNING_PASSWORD")
+                      keyAlias "bourse-behzad"
+                      keyPassword System.getenv("BOURSE_SIGNING_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                      shrinkResources false
+                  }
+              }
+          }
+          EOF
+      - name: Apply Bourse Behzad launcher icon
         run: |
           python - <<'PY'
           import base64
@@ -80,14 +107,14 @@ jobs:
               }
           }
           EOF
-      - name: Build debug APK (retry transient Maven rate limits)
+      - name: Build signed release APK (retry transient Maven rate limits)
         working-directory: android
         shell: bash
         run: |
           set +e
           for attempt in 1 2 3 4 5; do
             echo "Gradle build attempt $attempt/5"
-            bash ./gradlew assembleDebug --no-daemon --stacktrace
+            bash ./gradlew assembleRelease --no-daemon --stacktrace
             result=$?
             if [ "$result" -eq 0 ]; then
               exit 0
@@ -102,15 +129,23 @@ jobs:
           exit "$result"
       - name: Verify APK signature and package metadata
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
           unzip -t "$APK" | tail -n 2
-      - name: Upload installable APK
+      - name: Package APK and private signing key for future updates
+        run: |
+          set -euo pipefail
+          mkdir -p bourse-release-bundle
+          cp android/app/build/outputs/apk/release/app-release.apk bourse-release-bundle/Bourse-Behzad-1.0.0.apk
+          cp bourse-behzad-release.jks bourse-release-bundle/bourse-behzad-release.jks
+          printf 'Alias: bourse-behzad\\nPassword: %s\\nKEEP THIS FILE PRIVATE. It is required to sign future updates.\\n' "$BOURSE_SIGNING_PASSWORD" > bourse-release-bundle/signing-info.txt
+          (cd bourse-release-bundle && zip -q -r ../Bourse-Behzad-1.0.0-release.zip .)
+      - name: Upload installable APK and signing backup
         uses: actions/upload-artifact@v4
         with:
-          name: bedolat-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: bourse-behzad-release
+          path: Bourse-Behzad-1.0.0-release.zip
           if-no-files-found: error
           retention-days: 30
