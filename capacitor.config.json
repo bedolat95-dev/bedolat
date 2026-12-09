@@ -1,6 +1,6 @@
 {
-  "appId": "com.bedolat.app",
-  "appName": "Bedolat",
+  "appId": "ir.behzad.bourse",
+  "appName": "Bourse Behzad",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

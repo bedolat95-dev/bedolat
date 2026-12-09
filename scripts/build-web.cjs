@@ -18,7 +18,9 @@ let html = fs.readFileSync(sourceHtml, 'utf8');
 // Remove previous copies so repeated builds never duplicate script tags.
 html = html
   .replaceAll('<script src="bedolat-pro.js"></script>', '')
-  .replaceAll('<script src="bedolat-enrichment.js"></script>', '');
+  .replaceAll('<script src="bedolat-enrichment.js"></script>',
+  '<script src="bourse-behzad-strategy.js"></script>', '')
+  .replaceAll('<script src="bourse-behzad-strategy.js"></script>', '');
 
 const injected = [
   '<script src="bedolat-pro.js"></script>',
@@ -32,7 +34,7 @@ if (!/<\/body>/i.test(html)) {
 html = html.replace(/<\/body>/i, injected + '</body>');
 fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
 
-for (const name of ['bedolat-pro.js', 'bedolat-enrichment.js']) {
+for (const name of ['bedolat-pro.js', 'bedolat-enrichment.js', 'bourse-behzad-strategy.js']) {
   const from = path.join(root, name);
   if (!fs.existsSync(from)) throw new Error(name + ' پیدا نشد.');
   fs.copyFileSync(from, path.join(outputDir, name));

@@ -2,14 +2,14 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08251d"><title>بی‌دولت | دستیار بازار سرمایه</title>
+<meta name="theme-color" content="#08251d"><title>بورس بهزاد | شکار پول داغ</title>
 <style>
 :root{--forest:#08251d;--green:#146b4b;--gold:#d8b56d;--paper:#f2f5f1;--ink:#17251f;--muted:#718078;--line:#e4eae5;--red:#b64a45}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}button,input,select{font:inherit}.app{max-width:1080px;margin:auto;padding:16px}.hero{background:linear-gradient(130deg,#08251d,#14583e);color:white;border-radius:24px;padding:24px;box-shadow:0 12px 30px #08251d20}.brand{color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:bold}.hero h1{margin:8px 0;font-size:30px}.hero p{color:#d5e3dc;margin:0}.status{display:inline-block;margin-top:16px;border:1px solid #ffffff40;border-radius:30px;padding:7px 12px;font-size:11px;color:#f5dfad}.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tabs button,.btn{border:0;border-radius:12px;padding:11px 16px;background:white;color:var(--forest);cursor:pointer;white-space:nowrap}.tabs button.active,.btn.primary{background:var(--green);color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 14px;color:var(--forest)}.metric{font-size:25px;font-weight:bold;color:var(--forest)}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf4ef;color:var(--green)}.warn{background:#fff5e3;color:#93621c}.danger{background:#fff0ef;color:var(--red)}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:#53645b}.field input,.field select{width:100%;padding:12px;border:1px solid #dce5de;border-radius:11px;background:#fbfdfb;outline-color:var(--green)}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.result{background:#f4f8f4;border-radius:14px;padding:14px;margin-top:12px;line-height:2}.symbol{font-weight:bold;font-size:16px;color:var(--forest)}.stock{border-bottom:1px solid var(--line);padding:13px 0}.stock:last-child{border:0}.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:11px}.foot{padding:18px 4px;color:var(--muted);font-size:11px;line-height:1.9}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}@media(max-width:620px){.grid,.formgrid{grid-template-columns:1fr}.app{padding:10px}.hero{padding:20px}.hero h1{font-size:26px}}
 .watch-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}.watch-table{min-width:820px}.watch-line{display:grid;grid-template-columns:100px 140px 110px 190px 150px 140px;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}.watch-line:last-child{border-bottom:0}.watch-head{background:#f3f7f4;color:var(--forest);font-weight:bold}.watch-line .actions{display:flex;gap:6px}.watch-line .btn{padding:7px 10px;font-size:11px}</style></head>
 <body><main class="app">
-<header class="hero"><div class="brand">BEDOLAT • SMART MARKET ASSISTANT</div><h1>بی‌دولت</h1><p>دستیار هوشمند تصمیم‌گیری در بورس ایران</p><span class="status" id="liveStatus">اتصال بازار: هنوز بررسی نشده</span></header>
-<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="watch">دیده‌بان</button><button data-tab="live">تحلیل و به‌روزرسانی بازار</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="radar">رادار جامع بازار</button><button data-tab="risk">مدیریت سرمایه</button></nav>
+<header class="hero"><div class="brand">BOURSE BEHZAD • IRAN STOCK MARKET</div><h1>بورس بهزاد</h1><p>شکار سهام با نسبت پول داغ و فیلتر بنیادی</p><span class="status" id="liveStatus">اتصال بازار: هنوز بررسی نشده</span></header>
+<nav class="tabs"><button class="active" data-tab="home">نمای کلی</button><button data-tab="hotmoney">شکار پول داغ</button><button data-tab="watch">دیده‌بان</button><button data-tab="live">تحلیل و به‌روزرسانی بازار</button><button data-tab="analyze">تحلیل نماد</button><button data-tab="radar">رادار جامع بازار</button><button data-tab="risk">مدیریت سرمایه</button></nav>
 
 <div class="card" id="globalSearchCard">
  <div class="row"><h2>جست‌وجوی نماد در بورس</h2><span class="pill">جست‌وجوی سریع</span></div>
@@ -19,6 +19,20 @@
  </div>
  <div id="globalSearchResults" class="result hidden" aria-live="polite"></div>
 </div>
+
+<section id="hotmoney" class="hidden">
+ <div class="card" style="border:2px solid #146b4b;background:linear-gradient(110deg,#f0f8f2,#fff)">
+  <div class="row"><h2>شکار سهام با نسبت پول داغ</h2><span class="pill">استراتژی اصلی</span></div>
+  <p class="muted">رتبه‌بندی با داده جریان حقیقی TSETMC. نسبت پول داغ در این نسخه به‌صورت خالص ورود پول حقیقی تقسیم بر ارزش بازار محاسبه می‌شود؛ این معیار، عدد اختصاصی سایت تابل‌خوانی نیست و به‌عنوان شاخص شفاف و قابل بازبینی نمایش داده می‌شود.</p>
+  <button class="btn primary" id="bourseRunScan" style="width:100%;padding:14px">دریافت داده و شکار نمادها</button>
+  <div id="bourseScanStatus" class="result" aria-live="polite">برای شروع، دکمه بالا را بزن. دریافت اطلاعات به اینترنت و دسترسی به TSETMC نیاز دارد.</div>
+  <div class="muted" id="bourseScanTime">آخرین دریافت: —</div>
+ </div>
+ <div class="card"><h2>رتبه‌بندی نسبت پول داغ</h2><p class="muted">فقط نمادهایی رتبه می‌گیرند که تعداد سهام و ارزش بازار آن‌ها از داده رسمی TSETMC قابل تأیید باشد.</p><div id="bourseHotMoneyRows"><p class="muted">هنوز اسکن انجام نشده است.</p></div></div>
+ <div class="card"><h2>فیلتر بنیادی اجباری EPS و DPS</h2><p class="muted">تا زمانی که EPS مثبت و DPS غیرصفر از گزارش رسمی کدال همراه تاریخ و پیوند سند ثبت نشود، نماد اجازه عبور از فیلتر بنیادی را ندارد. ورود این اطلاعات در این نسخه دستی است و برنامه ادعای واکشی خودکار از کدال ندارد.</p><div id="bourseFundamentalRows"><p class="muted">پس از اسکن نمادها، اطلاعات بنیادی هر نماد را ثبت کن.</p></div></div>
+ <div class="card"><h2>قواعد عبور از استراتژی</h2><ul><li>نسبت پول داغ مثبت و ورود خالص پول حقیقی مثبت</li><li>سرانه خرید حقیقی بیشتر از سرانه فروش حقیقی</li><li>روند تکنیکال صعودی و حجم حداقل ۱٫۱۵ برابر میانگین ۲۰ جلسه</li><li>EPS مثبت و DPS بزرگ‌تر از صفر با سند کدال و تاریخ گزارش</li></ul><p class="muted">خروجی «واجد شرایط بررسی» است، نه دستور قطعی خرید.</p></div>
+</section>
+
 <section id="home">
 <div class="card" style="border:2px solid #146b4b;background:linear-gradient(110deg,#f0f8f2,#ffffff)">
  <div class="row"><div><h2 style="margin-bottom:6px">شناسایی ورود پول درشت و نهنگ‌ها</h2><p class="muted" style="margin:0">بررسی بنیادیِ مستند، روند تکنیکال، جریان پول حقیقی و حجم غیرعادی</p></div><span class="pill">ابزار اصلی</span></div>
@@ -116,7 +130,7 @@
 <footer class="foot">مهم: این نسخه آزمایشی داده‌های عمومی TSETMC را می‌خواند؛ سفارش ثبت نمی‌کند و به کارگزاری متصل نیست. دسترسی منبع ممکن است بر اساس موقعیت شبکه محدود شود. تحلیل تکنیکال و جریان پول بر اساس داده‌های TSETMC است. اتصال بنیادی و دریافت خودکار سیگنال سایت‌های بیرونی در این نسخه هنوز نیازمند API معتبر است؛ برنامه داده یا سیگنال ساختگی تولید نمی‌کند. بی‌دولت جایگزین مشاور مالی یا تصمیم نهایی سرمایه‌گذار نیست.</footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bedolat_watch')||'[]');let marketRefreshPromise=null;
+const $=id=>document.getElementById(id);let saved=JSON.parse(localStorage.getItem('bourse_behzad_watch')||'[]');let marketRefreshPromise=null;
 async function startWhaleScan(){go('live');if(!marketRows.length||!flowRows.length)await refreshMarket();if(marketRows.length&&flowRows.length)await scanWholeMarket();else $('scanProgress').textContent='داده بازار دریافت نشد؛ اتصال را بررسی کن و دوباره تلاش کن.';}
 function go(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const searchCard=$('globalSearchCard');if(searchCard)searchCard.classList.toggle('hidden',tab==='watch');}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
@@ -261,9 +275,9 @@ function addWatchSymbol(symbol){
  if(saved.some(x=>x.symbol===symbol))return;
  const q=row?.q||{},price=safeNum(q.pClosing||q.pc||q.pDrCotVal||q.pl);
  saved.push({symbol,price,livePrice:price,verdict:'زیرنظر'});
- localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();
+ localStorage.setItem('bourse_behzad_watch',JSON.stringify(saved));render();
 }
-function removeWatchSymbol(symbol){saved=saved.filter(x=>x.symbol!==symbol);localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();}
+function removeWatchSymbol(symbol){saved=saved.filter(x=>x.symbol!==symbol);localStorage.setItem('bourse_behzad_watch',JSON.stringify(saved));render();}
 function updateSavedWatchPrices(){
  const byCode=new Map((marketRows||[]).map(q=>[sval(q,['insCode','inscode']),q]));
  saved=saved.map(x=>{
@@ -273,7 +287,7 @@ function updateSavedWatchPrices(){
   const prev=safeNum(q.priceYesterday||q.pYDay||q.priceYesterday);
   return {...x,livePrice:price||x.livePrice||x.price,changePct:prev>0&&price?(price/prev-1)*100:x.changePct};
  });
- localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();
+ localStorage.setItem('bourse_behzad_watch',JSON.stringify(saved));render();
 }
 function renderFlow(){
  const byCode=new Map();
@@ -350,7 +364,7 @@ async function analyzeOnlineSymbol(){
  }catch(e){box.textContent='تحلیل کامل نشد: '+e.message+'. تا دریافت داده معتبر سیگنال صادر نمی‌شود.';}
 }
 
-function saveAnalyzedSymbol(){const x=window.__bedolatCurrentAnalysis;if(!x||!x.symbol){alert('ابتدا تحلیل نماد را با موفقیت دریافت کن.');return;}if(saved.some(s=>s.symbol===x.symbol)){alert('این نماد قبلاً ذخیره شده است.');return;}saved.push({symbol:x.symbol,price:x.price,verdict:'ذخیره‌شده'});localStorage.setItem('bedolat_watch',JSON.stringify(saved));render();alert('نماد به دیده‌بان اضافه شد.');}
+function saveAnalyzedSymbol(){const x=window.__bedolatCurrentAnalysis;if(!x||!x.symbol){alert('ابتدا تحلیل نماد را با موفقیت دریافت کن.');return;}if(saved.some(s=>s.symbol===x.symbol)){alert('این نماد قبلاً ذخیره شده است.');return;}saved.push({symbol:x.symbol,price:x.price,verdict:'ذخیره‌شده'});localStorage.setItem('bourse_behzad_watch',JSON.stringify(saved));render();alert('نماد به دیده‌بان اضافه شد.');}
 function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function searchMarketSymbols(){
  const input=$('globalSearchInput'), box=$('globalSearchResults');

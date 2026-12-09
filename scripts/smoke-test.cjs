@@ -63,3 +63,8 @@ check('Research directory includes stock websites and Telegram/Instagram sources
 for (const c of checks) console.log((c.ok?'PASS ':'FAIL ')+c.name+(c.error?' — '+c.error:''));
 if (checks.some(x=>!x.ok)) process.exit(1);
 console.log('All '+checks.length+' smoke checks passed.');
+
+check('Bourse Behzad hot-money tab and fundamental gate exist', () => {
+ if (!html.includes('data-tab="hotmoney"') || !html.includes('id="hotmoney"')) throw new Error('Hot-money screen missing');
+ if (!html.includes('EPS مثبت') || !html.includes('DPS غیرصفر')) throw new Error('EPS/DPS gate missing');
+});
